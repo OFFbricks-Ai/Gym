@@ -1,0 +1,1216 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Registo do ginásio</title>
+<meta name="theme-color" content="#0072B2">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='7' width='52' height='50' rx='12' fill='%230072B2'/%3E%3Cpath d='M22 15v34M42 15v34' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M18 49h8M38 49h8' fill='none' stroke='%23fff' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M12 26h40' fill='none' stroke='%23D55E00' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3Crect x='11' y='19' width='5' height='14' rx='2' fill='%23fff'/%3E%3Crect x='48' y='19' width='5' height='14' rx='2' fill='%23fff'/%3E%3Ccircle cx='22' cy='26' r='2.6' fill='%2314292F'/%3E%3Ccircle cx='42' cy='26' r='2.6' fill='%2314292F'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ginásio">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@500;600&display=swap">
+<style>
+/* VOICE: caderno de treino prático, mesmo tom das apps da balança e das pools
+   IDEA: a ficha de treino em papel que se leva para a máquina
+   PICTURE: o treino do dia, máquina a máquina, com as séries em linhas grandes
+   COLOUR and TYPE: azul #0072B2 e laranja de destaque; Barlow e Barlow Condensed para números
+   LAYOUT: uma coluna; dia no topo, treino, máquinas, histórico, cópias, rodapé */
+:root{
+  --bg:#EDF1F2; --surface:#FFFFFF; --ink:#14292F; --muted:#586B71; --line:#CDD8DB;
+  --accent:#0072B2; --hot:#D55E00; --erro:#A3261F;
+  --corpo:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --num:"Barlow Condensed","Barlow","Arial Narrow",system-ui,sans-serif;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){color-scheme:dark;--bg:#0E1A1E;--surface:#16262B;--ink:#E1EBED;--muted:#90A4AA;--line:#2B3F45;--accent:#56B4E9;--hot:#F08A3C;--erro:#F08A80}
+}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0E1A1E;--surface:#16262B;--ink:#E1EBED;--muted:#90A4AA;--line:#2B3F45;--accent:#56B4E9;--hot:#F08A3C;--erro:#F08A80}
+*,*::before,*::after{box-sizing:inherit;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--corpo);-webkit-text-size-adjust:100%;overflow-x:clip}
+main{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+h1{font:600 2rem/1.1 var(--num);margin:0}
+h2{font:600 1.35rem/1.2 var(--num);margin:0 0 4px}
+p{margin:0 0 10px}
+.escondido{display:none !important}
+.sub,.nota{color:var(--muted);font-size:.92rem}
+.nota{margin:8px 0 0}
+.erro{color:var(--erro)}
+.bloco{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button,.botao{font:500 .95rem/1 var(--corpo);color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:999px;padding:11px 16px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.principal{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600}
+button.perigo{color:var(--erro);border-color:var(--erro)}
+button.icone{padding:0;width:44px;border-radius:50%;font-size:1.2rem}
+button:disabled{opacity:.45;cursor:default}
+input[type=text],input[type=number]{font:500 16px/1.2 var(--corpo);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;min-height:44px}
+input[type=number]{font:600 1.25rem/1 var(--num);text-align:right}
+.cabecalho{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px;margin-bottom:14px}
+.cabecalho p{margin:0;color:var(--muted);font-size:.9rem}
+/* barra do dia */
+.dia{display:flex;align-items:center;gap:8px;margin-bottom:16px}
+.novo-treino{width:100%;margin:0 0 14px;font-weight:600;border-color:var(--accent);color:var(--accent);background:var(--surface)}
+.treinos-dia{margin:-6px 0 14px;justify-content:center}
+.treinos-dia button{min-height:38px;padding:8px 14px;font-size:.9rem;background:var(--surface)}
+.treinos-dia button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+input[type=date]{font:500 16px/1.2 var(--corpo);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;min-height:44px}
+.dia .data{flex:1;text-align:center}
+.dia .data strong{display:block;font:600 1.5rem/1.1 var(--num);text-transform:capitalize}
+.dia .data span{color:var(--muted);font-size:.88rem}
+/* treino */
+.treino-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;-webkit-tap-highlight-color:transparent;min-height:44px}
+.treino-titulo{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+.treino-titulo h2{margin:0}
+.seta{flex:none;color:var(--muted);transition:transform .3s ease}
+.treino-corpo{display:grid;grid-template-rows:1fr;transition:grid-template-rows .35s ease}
+.treino-corpo>div{overflow:hidden;min-height:0;padding-top:12px;transition:padding-top .35s ease}
+#secTreino.recolhido .treino-corpo{grid-template-rows:0fr}
+#secTreino.recolhido .treino-corpo>div{visibility:hidden;padding-top:0;transition:visibility 0s .35s,padding-top .35s ease}
+#secTreino:not(.recolhido) .seta{transform:rotate(180deg)}
+@media (prefers-reduced-motion: reduce){.treino-corpo,.seta{transition:none}}
+.resumo{font:500 1rem/1.2 var(--num);color:var(--muted)}
+.resumo b{color:var(--ink);font-weight:600;font-size:1.2rem}
+.cartao{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:12px;background:var(--bg)}
+.cartao-topo{display:flex;gap:12px;align-items:center;margin-bottom:10px}
+.mini{width:56px;height:56px;border-radius:8px;object-fit:cover;flex:none;background:var(--line);display:grid;place-items:center;color:var(--muted);font:600 1.3rem var(--num)}
+.cartao-topo .nome{flex:1}
+.cartao-topo .nome strong{display:block;font-weight:600;line-height:1.25;cursor:pointer}
+.cartao-topo .nome span{color:var(--muted);font-size:.85rem}
+.series{display:grid;gap:6px}
+.serie{display:grid;grid-template-columns:2.2em minmax(0,1fr) 1.2em minmax(0,1.2fr) 44px;gap:6px;align-items:center}
+.serie .n{font:600 1rem var(--num);color:var(--muted);text-align:center}
+.serie .x{color:var(--muted);text-align:center}
+.serie label{position:relative;display:block}
+.serie label small{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:.78rem;pointer-events:none}
+.cartao-fim{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;margin-top:10px}
+.cartao-fim .vol{color:var(--muted);font-size:.88rem}
+.vazio{padding:22px 10px;text-align:center;color:var(--muted)}
+/* grelha de máquinas */
+.grelha{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.maq{border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0;overflow:hidden;display:flex;flex-direction:column;align-items:stretch;text-align:left;border-radius:10px;min-height:0}
+.maq .foto{aspect-ratio:4/3;width:100%;object-fit:cover;background:var(--line);display:grid;place-items:center;color:var(--muted);font:600 2rem var(--num)}
+.maq .txt{padding:8px 10px 10px;display:block}
+.maq .txt strong{display:block;font-weight:600;line-height:1.25;white-space:normal}
+.maq .txt span{display:block;color:var(--muted);font-size:.8rem;line-height:1.3;margin-top:2px;white-space:normal}
+.maq.nova{border-style:dashed;justify-content:center;align-items:center;min-height:150px;color:var(--accent);font-weight:600}
+.maq.ja{opacity:.5}
+/* histórico */
+.hist{list-style:none;margin:0;padding:0}
+.hist li{border-top:1px solid var(--line)}
+.hist li:first-child{border-top:0}
+.hist button{border:0;border-radius:0;width:100%;justify-content:space-between;padding:12px 2px;text-align:left}
+.hist .d{font-weight:600;text-transform:capitalize}
+.hist .r{color:var(--muted);font-size:.88rem;text-align:right}
+.mais{margin-top:8px}
+/* painel */
+.fundo-painel{position:fixed;inset:0;background:rgba(10,20,24,.55);z-index:20;display:flex;align-items:flex-end;justify-content:center;padding:env(safe-area-inset-top,0px) 0 0}
+.painel{background:var(--surface);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+@media(min-width:700px){.fundo-painel{align-items:center}.painel{border-radius:14px}}
+.painel-topo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.foto-grande{width:100%;max-height:260px;object-fit:cover;border-radius:10px;display:block;background:var(--line);margin-bottom:10px}
+.linha-botoes{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.campo{display:grid;gap:4px;margin-bottom:10px}
+.campo label{font-size:.85rem;color:var(--muted)}
+.fig{position:relative;height:180px;margin:8px 0 4px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.hist-maq{list-style:none;padding:0;margin:0}
+.hist-maq li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--line);font-size:.92rem}
+.hist-maq li span:first-child{text-transform:capitalize;white-space:nowrap}
+.hist-maq li span:last-child{text-align:right;color:var(--muted)}
+.confirmar{border:1px solid var(--erro);border-radius:10px;padding:12px;margin-top:10px}
+textarea{font:400 16px/1.4 var(--corpo);color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;min-height:44px;resize:vertical;display:block}
+.notas{margin-top:10px}
+.notas label{font-size:.85rem;color:var(--muted);display:block;margin-bottom:4px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:38px;padding:8px 12px;font-size:.9rem}
+.chips button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
+.chips-filtro{margin-bottom:12px}
+.etiquetas{display:flex !important;flex-wrap:wrap;gap:4px;margin:4px 0 2px}
+.etiquetas span{display:inline-block !important;font-size:.72rem !important;line-height:1 !important;padding:4px 7px;margin:0 !important;border-radius:999px;background:var(--line);color:var(--ink) !important}
+.outra{display:flex;gap:6px;margin-top:8px}
+.outra input{flex:1}
+.parte{border-top:1px solid var(--line);padding:12px 0}
+.parte:first-child{border-top:0;padding-top:4px}
+.parte-topo{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.parte-topo strong{font:600 1.15rem/1.2 var(--num)}
+.parte-topo span{color:var(--muted);font-size:.85rem;text-align:right}
+.parte-maqs{display:flex;flex-wrap:wrap;gap:8px}
+.parte-maqs button{padding:4px 12px 4px 4px;gap:8px;min-height:44px}
+.parte-maqs .mini{width:34px;height:34px;border-radius:50%;font-size:1rem}
+.hist-maq li em{display:block;font-style:normal;color:var(--ink);font-size:.85rem;margin-top:2px;white-space:pre-wrap;text-align:left}
+input[type=number]::placeholder{color:var(--muted);opacity:.45}
+.graf-opcoes{display:grid;gap:8px;margin:6px 0 4px}
+.graf-opcoes .chips button{min-height:36px;padding:7px 11px;font-size:.85rem}
+.graf-resumo{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.88rem;color:var(--muted);margin:2px 0 8px}
+.graf-resumo b{color:var(--ink);font:600 1.1rem/1 var(--num)}
+.graf-vazio{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:.9rem;text-align:center;padding:0 20px}
+.parte-topo .ver{min-height:36px;padding:6px 12px;font-size:.85rem;margin-left:auto}
+.parte-topo{align-items:center}
+.parte-topo .ult{text-align:left;display:block;color:var(--muted);font-size:.8rem;font-family:var(--corpo);font-weight:400}
+.fecho{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.fecho button{width:100%}
+.fecho .apagar-ex{grid-column:1 / -1}
+.cartao-fim:empty{display:none}
+button.concluir{border-color:var(--hot);color:var(--hot);font-weight:600}
+.cartao.fechado{padding:10px 12px;background:var(--surface)}
+.cartao.fechado .cartao-topo{margin:0}
+.cartao.fechado .feito{color:var(--ink);font-size:.9rem}
+.cartao.fechado .feito em{display:block;font-style:normal;color:var(--muted);white-space:pre-wrap}
+.concluido{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;border:1px solid var(--hot);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.concluido strong{color:var(--hot);font:600 1.1rem/1.2 var(--num)}
+.fim-numeros div:last-child:nth-child(odd){grid-column:1 / -1}
+.fim-numeros{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 14px}
+.fim-numeros div{background:var(--bg);border-radius:10px;padding:10px;text-align:center}
+.fim-numeros b{display:block;font:600 clamp(1.4rem,6vw,2rem)/1.1 var(--num)}
+.fim-numeros span{color:var(--muted);font-size:.8rem}
+.cartao.fechado .cartao-topo{align-items:flex-start}
+.feito-tab{border-collapse:collapse;margin-top:6px;font-size:.92rem;width:100%;max-width:240px}
+.feito-tab th{text-align:right;font-weight:500;color:var(--muted);font-size:.8rem;padding:2px 8px 4px 0;border-bottom:1px solid var(--line)}
+.feito-tab td{text-align:right;padding:3px 8px 3px 0;font:600 1.05rem/1.2 var(--num);white-space:nowrap}
+.feito-tab tfoot td{text-align:left;border-top:1px solid var(--line);padding-top:6px;font:600 .95rem/1.2 var(--corpo)}
+.escolha-parte{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 2px}
+.escolha-parte button{min-height:30px;padding:4px 10px;font-size:.78rem;border-radius:999px}
+.escolha-parte button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600}
+.etiquetas span.sel{background:var(--accent);color:var(--surface) !important}
+.chips.grupos button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#grupoFundo{z-index:25}
+#menuFundo{z-index:18}
+.cabecalho{align-items:center}
+.roda{color:var(--ink);flex:none}
+#menuPainel .bloco{border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 0;margin:0}
+#menuPainel .bloco:first-of-type{border-top:0;padding-top:4px}
+#aviso{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:999px;font-size:.92rem;z-index:30;max-width:90vw;text-align:center}
+/* rodapé (igual às outras apps) */
+.rodape{color:var(--muted);font-size:.85rem;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;margin:0 0 0 auto}
+.rodape .logo{width:auto;height:25px;max-width:100%}
+.rodape .logo-escuro{display:none}
+.fundo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 16px;margin:8px 2px 0}
+.versao{margin:0;color:var(--muted);font-size:.72rem;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.versao button{min-height:32px;padding:4px 10px;font-size:.72rem}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]) .rodape .logo-claro{display:none}
+  :root:not([data-theme="light"]) .rodape .logo-escuro{display:block}
+}
+:root[data-theme="dark"] .rodape .logo-claro{display:none}
+:root[data-theme="dark"] .rodape .logo-escuro{display:block}
+@media(max-width:420px){.serie{grid-template-columns:1.8em minmax(0,1fr) 1em minmax(0,1.2fr) 44px;gap:4px}}
+</style>
+</head>
+<body>
+<main>
+  <header class="cabecalho">
+    <h1>Registo do ginásio</h1>
+    <button type="button" class="icone roda" id="btnMenu" aria-label="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.3 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
+    <p id="estado" class="escondido" style="flex-basis:100%"></p>
+  </header>
+  <button type="button" id="btnInstalar" class="escondido" style="margin:-4px 0 14px">Instalar a app</button>
+
+  <button type="button" id="btnNovoTreino" class="novo-treino">+ Novo treino</button>
+
+  <div class="dia">
+    <button type="button" class="icone" id="diaAnt" aria-label="Dia anterior">‹</button>
+    <div class="data"><strong id="diaNome"></strong><span id="diaSub"></span></div>
+    <button type="button" class="icone" id="diaSeg" aria-label="Dia seguinte">›</button>
+  </div>
+
+  <div class="chips treinos-dia escondido" id="treinosDia"></div>
+
+  <section class="bloco recolhido" id="secTreino">
+    <div class="treino-topo" id="treinoTopo" role="button" tabindex="0" aria-expanded="false" aria-controls="treinoCorpo">
+      <div class="treino-titulo"><h2 id="tituloTreino">Treino do dia de hoje</h2><div class="resumo" id="resumo"></div></div>
+      <svg class="seta" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <div class="treino-corpo" id="treinoCorpo"><div>
+      <div id="treino"></div>
+      <button type="button" class="principal" id="btnAdicionar">+ Adicionar</button>
+      <button type="button" id="btnHoje" class="escondido" style="margin-left:6px">Voltar a hoje</button>
+    </div></div>
+  </section>
+
+  <section class="bloco">
+    <h2>Máquinas</h2>
+    <p class="sub">Toca numa máquina para ver a evolução, mudar o nome ou a foto.</p>
+    <div class="grelha" id="grelha"></div>
+  </section>
+
+  <section class="bloco">
+    <h2>Grupos musculares</h2>
+    <p class="sub">As máquinas de cada grupo muscular e quando o treinaste pela última vez.</p>
+    <div id="partes"></div>
+  </section>
+
+  <div class="fundo"><div class="versao"><span id="versaoTxt"></span><span id="versaoNova" class="escondido">Há uma versão nova (<span id="versaoNum"></span>). <button type="button" id="btnAtualizar">Atualizar</button></span></div><footer class="rodape"><span>Powered by:</span><img class="logo logo-claro" alt="Off Bricks" width="520" height="254" src="data:image/png;base64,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"><img class="logo logo-escuro" alt="Off Bricks" width="520" height="254" src="data:image/png;base64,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"></footer>
+</div>
+</main>
+
+<div class="fundo-painel escondido" id="menuFundo"><div class="painel" role="dialog" aria-modal="true" aria-labelledby="menuTitulo" id="menuPainel">
+  <div class="painel-topo"><h2 id="menuTitulo" style="margin:0">Menu</h2><button type="button" id="btnFecharMenu">Fechar</button></div>
+  <section class="bloco">
+    <h2>Histórico</h2>
+    <ul class="hist" id="hist"></ul>
+    <button type="button" class="mais escondido" id="btnMais">Mostrar mais dias</button>
+  </section>
+
+  <section class="bloco">
+    <h2>Cópia de segurança</h2>
+    <p class="sub">Guarda uma cópia de tudo (máquinas, fotos e treinos) num ficheiro, e repõe-na quando precisares.</p>
+    <div class="linha-botoes">
+      <button type="button" id="btnCopia" class="escondido">Descarregar cópia</button>
+      <button type="button" id="btnCopiarTexto" class="escondido">Copiar cópia</button>
+      <label class="botao" for="ficheiroCopia">Repor cópia</label>
+      <input type="file" id="ficheiroCopia" accept="application/json,.json" class="escondido">
+    </div>
+    <p class="nota" id="avisoCopia"></p>
+  </section>
+
+  <section class="bloco">
+    <h2>Apagar todos os dados</h2>
+    <p class="sub">Apaga as máquinas, as fotos, os treinos e os grupos musculares criados por ti neste aparelho, para começares do zero. Os grupos musculares de origem ficam.</p>
+    <div class="linha-botoes"><button type="button" class="perigo" id="btnApagarTudo">Apagar todos os dados</button></div>
+  </section>
+
+</div></div>
+<div class="fundo-painel escondido" id="grupoFundo"><div class="painel" role="dialog" aria-modal="true" id="grupoMenu"></div></div>
+<div class="fundo-painel escondido" id="painelFundo"><div class="painel" role="dialog" aria-modal="true" id="painel"></div></div>
+<input type="file" id="ficheiroFoto" accept="image/*" class="escondido">
+<div id="aviso" class="escondido" role="status"></div>
+
+<script>
+{
+var VERSAO = '3.8';
+var CHAVE = 'registo-ginasio';
+var $ = function(id){ return document.getElementById(id); };
+var maquinas = {};   // id -> {nome, foto, criada}
+var dias = {};       // 'AAAA-MM-DD' -> {ordem:[exercício], m:{exercício:máquina}, s:{exercício:[{r,p}]}, n, g, f}
+var modo = 'espera', db = null, base = '', descargas = null;
+var diaAtual = hoje(), histLimite = 10;
+
+function d2(n){ return (n < 10 ? '0' : '') + n; }
+function chaveData(d){ return d.getFullYear() + '-' + d2(d.getMonth() + 1) + '-' + d2(d.getDate()); }
+function hoje(){ return chaveData(new Date()); }
+function deChave(k){ var p = String(k).slice(0, 10).split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+function dataDe(k){ return String(k).slice(0, 10); }
+function numDe(k){ return String(k).length > 10 ? +String(k).slice(11) || 1 : 1; }
+function chaveTreino(data, n){ return n > 1 ? data + '_' + n : data; }
+function treinosDe(data){ // chaves dos treinos dessa data, por ordem
+  return Object.keys(dias).filter(function(k){ return dataDe(k) === data && dias[k].ordem.length; }).sort(function(a, b){ return numDe(a) - numDe(b); });
+}
+function varios(k){ var t = treinosDe(dataDe(k)); return numDe(k) > 1 || t.length > 1; }
+function rotuloTreino(k){ return varios(k) ? ' · Treino ' + numDe(k) : ''; }
+function somarDias(k, n){ var d = deChave(k); d.setDate(d.getDate() + n); return chaveData(d); }
+function nomeDia(k, curto){
+  var d = deChave(k);
+  return curto ? d.toLocaleDateString('pt-PT', {weekday:'short', day:'numeric', month:'short'})
+               : d.toLocaleDateString('pt-PT', {weekday:'long', day:'numeric', month:'long'});
+}
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function fmt(n){ n = Number(n) || 0; return (Math.round(n * 10) / 10).toLocaleString('pt-PT', {maximumFractionDigits:1}); }
+function novoId(){ return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function avisar(t){ var a = $('aviso'); a.textContent = t; a.classList.remove('escondido'); clearTimeout(avisar.t); avisar.t = setTimeout(function(){ a.classList.add('escondido'); }, 2600); }
+function fotoHtml(m, cls){
+  if(m && m.foto && /^data:image\/(jpeg|png|webp);base64,/.test(m.foto)) return '<img class="' + cls + '" alt="" src="' + m.foto + '">';
+  var ini = m && m.nome ? m.nome.trim().charAt(0).toUpperCase() : '?';
+  return '<div class="' + cls + '">' + esc(ini) + '</div>';
+}
+function haDias(k, ref){ // 'há x dias' contados a partir do dia ref
+  var n = Math.round((deChave(ref) - deChave(k)) / 86400000);
+  return n <= 0 ? 'hoje' : n === 1 ? 'há 1 dia' : 'há ' + n + ' dias';
+}
+function diaVazio(){ return {ordem:[], s:{}, n:{}}; }
+var PARTES = ['Peito','Costas','Ombros','Bíceps','Tríceps','Antebraços','Abdominais','Lombar','Glúteos','Quadríceps','Posteriores da coxa','Gémeos','Adutores','Abdutores','Cardio'];
+function partesDe(m){ return m && Array.isArray(m.partes) ? m.partes : []; }
+var grupos = null; // lista dos grupos musculares (os de origem e os criados), editável; null = a de origem
+function listaGrupos(){ return Array.isArray(grupos) ? grupos : PARTES; }
+function todasPartes(){
+  var base = listaGrupos(), extra = [];
+  Object.keys(maquinas).forEach(function(id){ partesDe(maquinas[id]).forEach(function(p){ if(base.indexOf(p) < 0 && extra.indexOf(p) < 0) extra.push(p); }); });
+  return base.concat(extra.sort(function(a, b){ return a.localeCompare(b, 'pt'); }));
+}
+function maqDe(d, key){ return (d && d.m && d.m[key]) || key; } // nos registos antigos, o exercício tem o id da máquina
+function parteDoDia(d, id){ // a parte do corpo escolhida nesse dia; nos registos antigos, a primeira da máquina
+  var ps = partesDe(maquinas[maqDe(d, id)]), g = d && d.g && d.g[id];
+  return g && ps.indexOf(g) >= 0 ? g : (ps[0] || 'Sem grupo muscular');
+}
+function etiquetas(m){ var p = partesDe(m); return p.length ? '<span class="etiquetas">' + p.map(function(x){ return '<span>' + esc(x) + '</span>'; }).join('') + '</span>' : ''; }
+function botoesGrupos(sel){ return todasPartes().map(function(p){ return '<button type="button" data-parte="' + esc(p) + '" aria-pressed="' + (sel.indexOf(p) >= 0) + '">' + esc(p) + '</button>'; }).join(''); }
+function chipsPartes(sel){
+  return '<div class="chips grupos" id="chipsPartes">' + botoesGrupos(sel) + '</div><p class="nota" style="margin:6px 0 0">Mantém o dedo num grupo para o editar ou apagar.</p>' +
+    '<div class="outra"><input type="text" id="outraParte" maxlength="30" placeholder="Outro grupo muscular" autocomplete="off"><button type="button" data-outra>Juntar</button></div>';
+}
+function partesEscolhidas(){ return Array.prototype.map.call($('painel').querySelectorAll('#chipsPartes [aria-pressed="true"]'), function(b){ return b.dataset.parte; }); }
+function cheia(x){ return x && Number(x.r) > 0 && x.p !== null && x.p !== '' && x.p !== undefined; }
+function cheias(l){ return (l || []).filter(cheia); }
+function seriesTxt(lista){ var c = cheias(lista); return c.length ? c.map(function(x){ return x.r + '×' + fmt(x.p); }).join(' · ') + ' kg' : '—'; }
+function vazioSe(v){ return v === null || v === undefined ? '' : v; }
+function reps(lista){ return cheias(lista).reduce(function(t, x){ return t + (Number(x.r) || 0); }, 0); } // soma das repetições de todas as séries
+function volume(lista){ return cheias(lista).reduce(function(t, x){ return t + (Number(x.r) || 0) * (Number(x.p) || 0); }, 0); }
+
+/* ---------- guardar ---------- */
+/* no telemóvel, os dados ficam no IndexedDB (aguenta bem as fotos); o localStorage fica de reserva */
+var idb = null;
+function abrirIdb(){
+  return new Promise(function(ok){
+    try{
+      var pedido = indexedDB.open(CHAVE, 1);
+      pedido.onupgradeneeded = function(){ pedido.result.createObjectStore('kv'); };
+      pedido.onsuccess = function(){ ok(pedido.result); };
+      pedido.onerror = function(){ ok(null); };
+    }catch(e){ ok(null); }
+  });
+}
+function idbLer(){
+  return new Promise(function(ok){
+    try{ var q = idb.transaction('kv').objectStore('kv').get('estado'); q.onsuccess = function(){ ok(q.result || null); }; q.onerror = function(){ ok(null); }; }
+    catch(e){ ok(null); }
+  });
+}
+function gravarLocal(){
+  var estado = {maquinas:maquinas, dias:dias, grupos:grupos};
+  if(idb){
+    try{
+      var tx = idb.transaction('kv', 'readwrite'); tx.objectStore('kv').put(JSON.parse(JSON.stringify(estado)), 'estado');
+      tx.onerror = function(){ avisar('Não foi possível guardar. Descarrega uma cópia de segurança.'); };
+      return;
+    }catch(e){}
+  }
+  try{ localStorage.setItem(CHAVE, JSON.stringify(estado)); }
+  catch(e){ avisar('Sem espaço para guardar. Descarrega uma cópia e remove algumas fotos.'); }
+}
+function gravarDia(k){
+  var d = dias[k];
+  if(d && !d.ordem.length) delete dias[k];
+  if(modo === 'db'){
+    var ref = db.collection(base).doc('dia-' + k);
+    (dias[k] ? ref.set({ordem:dias[k].ordem, m:dias[k].m || {}, s:dias[k].s, n:dias[k].n || {}, f:dias[k].f || {}, g:dias[k].g || {}, ini:dias[k].ini || '', fim:dias[k].fim || ''}) : ref.delete()).catch(function(){ avisar('Não foi possível guardar este treino.'); });
+  } else gravarLocal();
+}
+function gravarCfg(){
+  if(modo === 'db') db.collection(base).doc('cfg').set({grupos:grupos || PARTES}).catch(function(){ avisar('Não foi possível guardar os grupos musculares.'); });
+  else gravarLocal();
+}
+function gravarMaq(id){
+  if(modo === 'db'){
+    var ref = db.collection(base).doc('maq-' + id), m = maquinas[id];
+    (m ? ref.set({nome:m.nome, foto:m.foto || '', partes:partesDe(m), criada:m.criada}) : ref.delete()).catch(function(){ avisar('Não foi possível guardar a máquina (a foto pode ser grande demais).'); });
+  } else gravarLocal();
+}
+
+/* ---------- consultas ---------- */
+function diasOrdenados(){ return Object.keys(dias).filter(function(k){ return dias[k].ordem.length; }).sort().reverse(); }
+function ultimaVez(id, antesDe){ // id da máquina
+  var h = historicoMaq(id);
+  for(var i = 0; i < h.length; i++) if(h[i].k < antesDe) return h[i];
+  return null;
+}
+function historicoMaq(id){ // por dia, juntando todas as vezes que a máquina entrou nesse treino
+  return diasOrdenados().map(function(k){
+    var d = dias[k], s = [], n = [];
+    d.ordem.forEach(function(x){ if(maqDe(d, x) === id){ s = s.concat(cheias(d.s[x])); if(d.n && d.n[x]) n.push(d.n[x]); } });
+    return {k:k, s:s, n:n.join(' · ')};
+  }).filter(function(x){ return x.s.length; });
+}
+
+/* ---------- desenhar ---------- */
+function desenhar(){ desenharDia(); desenharGrelha(); desenharPartes(); desenharHist(); }
+
+function linhaSerie(id, i, x, ph){
+  var phR = ph && ph.r ? ph.r : '', phP = ph && ph.p != null ? fmt(ph.p) : '';
+  return '<div class="serie">' +
+    '<span class="n">' + (i + 1) + '</span>' +
+    '<label><small>reps</small><input type="number" inputmode="numeric" enterkeyhint="next" min="0" step="1" value="' + esc(vazioSe(x.r)) + '" placeholder="' + esc(phR) + '" data-maq="' + esc(id) + '" data-i="' + i + '" data-c="r" aria-label="Repetições da série ' + (i + 1) + '"></label>' +
+    '<span class="x">×</span>' +
+    '<label><small>kg</small><input type="number" inputmode="decimal" enterkeyhint="next" min="0" step="0.5" value="' + esc(vazioSe(x.p)) + '" placeholder="' + esc(phP) + '" data-maq="' + esc(id) + '" data-i="' + i + '" data-c="p" aria-label="Peso da série ' + (i + 1) + ' em kg"></label>' +
+    '<button type="button" class="icone" data-apagar-serie="' + esc(id) + '" data-i="' + i + '" aria-label="Apagar série ' + (i + 1) + '">✕</button>' +
+  '</div>';
+}
+function dica(key, i, lista){
+  var id = maqDe(dias[diaAtual], key); // valor de referência, a cinzento: a mesma série da última vez, ou a série anterior de hoje
+  var u = ultimaVez(id, diaAtual);
+  if(u && u.s[i]) return u.s[i];
+  if(i > 0 && cheia(lista[i - 1])) return lista[i - 1];
+  return u ? u.s[u.s.length - 1] : null;
+}
+function volTxt(lista){ var c = cheias(lista); return c.length ? c.length + (c.length === 1 ? ' série' : ' séries') + ' · ' + fmt(volume(lista)) + ' kg levantados' : ''; }
+function atualizarResumo(){
+  var d = dias[diaAtual] || diaVazio(), nS = 0, vol = 0;
+  d.ordem.forEach(function(id){ nS += cheias(d.s[id]).length; vol += volume(d.s[id] || []); });
+  $('resumo').innerHTML = d.ordem.length ? '<b>' + d.ordem.length + '</b> ' + (d.ordem.length === 1 ? 'exercício' : 'exercícios') + ' · <b>' + nS + '</b> ' + (nS === 1 ? 'série' : 'séries') + ' · <b>' + fmt(vol) + '</b> kg' : '';
+}
+
+function desenharDia(){
+  var k = diaAtual, h = hoje(), dt = dataDe(k);
+  $('diaNome').textContent = dt === h ? 'Hoje' : (dt === somarDias(h, -1) ? 'Ontem' : nomeDia(dt));
+  $('diaSub').textContent = dt === h || dt === somarDias(h, -1) ? nomeDia(dt) : deChave(dt).getFullYear();
+  $('diaSeg').disabled = dt >= h;
+  $('btnHoje').classList.toggle('escondido', dt === h);
+  var dk = deChave(dt), tr = varios(k) ? 'Treino ' + numDe(k) : 'Treino';
+  $('tituloTreino').textContent = dt === h ? tr + ' do dia de hoje' : tr + ' do dia ' + dk.getDate() + ' de ' + dk.toLocaleDateString('pt-PT', {month:'long'}) + (dk.getFullYear() !== new Date().getFullYear() ? ' de ' + dk.getFullYear() : '');
+  var ts = treinosDe(dt); if(ts.indexOf(k) < 0) ts.push(k);
+  ts.sort(function(a, b){ return numDe(a) - numDe(b); });
+  $('treinosDia').classList.toggle('escondido', ts.length < 2);
+  $('treinosDia').innerHTML = ts.length < 2 ? '' : ts.map(function(t){ return '<button type="button" data-treino="' + esc(t) + '" aria-pressed="' + (t === k) + '">Treino ' + numDe(t) + '</button>'; }).join('');
+  var d = dias[k] || diaVazio();
+  var html = d.ordem.map(function(id){
+    var mid = maqDe(d, id), m = maquinas[mid] || {nome:'Máquina apagada'}, lista = d.s[id] || [];
+    if((d.f || {})[id]){
+      var nota = (d.n || {})[id];
+      return '<div class="cartao fechado" data-card="' + esc(id) + '"><div class="cartao-topo">' + fotoHtml(m, 'mini') +
+        '<div class="nome"><strong data-abrir="' + esc(mid) + '">' + esc(m.nome) + '</strong>' + (partesDe(m).length ? '<span class="etiquetas"><span class="sel">' + esc(parteDoDia(d, id)) + '</span></span>' : '') + '<table class="feito-tab"><thead><tr><th>Repetições</th><th>Peso</th></tr></thead><tbody>' + cheias(lista).map(function(x){ return '<tr><td>' + esc(x.r) + '</td><td>' + esc(fmt(x.p)) + ' kg</td></tr>'; }).join('') + '</tbody><tfoot><tr><td colspan="2">Peso total = ' + esc(fmt(volume(lista))) + ' kg</td></tr></tfoot></table>' + (nota ? '<span class="feito"><em>' + esc(nota) + '</em></span>' : '') + '</div>' +
+        '<button type="button" data-editar="' + esc(id) + '">Editar</button></div></div>';
+    }
+    var u = ultimaVez(mid, k);
+    var linhas = lista.map(function(x, i){ return linhaSerie(id, i, x, dica(id, i, lista)); }).join('');
+    return '<div class="cartao" data-card="' + esc(id) + '">' +
+      '<div class="cartao-topo">' + fotoHtml(m, 'mini') +
+        '<div class="nome"><strong data-abrir="' + esc(mid) + '">' + esc(m.nome) + '</strong>' +
+        (partesDe(m).length > 1 ? '<span class="escolha-parte" aria-label="Grupo muscular trabalhado hoje">' + partesDe(m).map(function(p){ return '<button type="button" data-mudar-parte="' + esc(p) + '" data-maq-parte="' + esc(id) + '" aria-pressed="' + (parteDoDia(d, id) === p) + '">' + esc(p) + '</button>'; }).join('') + '</span>' : etiquetas(m)) + '<span>' + (u ? 'Última vez ' + esc(haDias(u.k, k)) + ': ' + esc(seriesTxt(u.s)) : 'Primeira vez nesta máquina') + '</span></div>' +
+      '</div>' +
+      '<div class="series">' + (linhas || '<p class="nota" style="margin:0">Ainda sem séries.</p>') + '</div>' +
+      '<div class="cartao-fim">' +
+        '<span class="vol">' + volTxt(lista) + '</span></div>' +
+      '<div class="notas"><label for="nota-' + esc(id) + '">Notas</label><textarea id="nota-' + esc(id) + '" rows="2" maxlength="1000" data-nota="' + esc(id) + '" placeholder="Ajustes do banco, como correu, o que mudar para a próxima…">' + esc((d.n || {})[id] || '') + '</textarea></div>' +
+      '<div class="fecho"><button type="button" class="principal" data-proximo="' + esc(id) + '">Próximo exercício</button><button type="button" class="concluir" data-concluir="' + esc(id) + '">Treino concluído</button><button type="button" class="perigo apagar-ex" data-tirar="' + esc(id) + '">Apagar exercício</button></div>' +
+    '</div>';
+  }).join('');
+  if(d.fim && html){
+    var hf = new Date(d.fim);
+    html = '<div class="concluido"><strong>Treino concluído' + (isNaN(hf) ? '' : ' às ' + d2(hf.getHours()) + ':' + d2(hf.getMinutes())) + (duracao(d) ? ' · ' + duracao(d) : '') + '</strong><button type="button" data-resumo>Ver resumo</button></div>' + html;
+  }
+  $('treino').innerHTML = html || '<div class="vazio">Ainda não há registos ' + (numDe(k) > 1 ? 'neste treino' : dt === h ? 'hoje' : 'neste dia') + '.<br>Toca em “Adicionar” para começar.</div>';
+  atualizarResumo();
+}
+
+function desenharGrelha(){
+  var ids = Object.keys(maquinas).sort(function(a, b){ return maquinas[a].nome.localeCompare(maquinas[b].nome, 'pt'); });
+  $('grelha').innerHTML = ids.map(function(id){
+    var m = maquinas[id], h = historicoMaq(id), info;
+    if(h.length){
+      var max = Math.max.apply(null, h[0].s.map(function(x){ return Number(x.p) || 0; }));
+      info = 'Última vez ' + haDias(h[0].k, hoje()) + ' · ' + fmt(max) + ' kg';
+    } else info = 'Ainda sem treinos';
+    return '<button type="button" class="maq" data-abrir="' + esc(id) + '">' + fotoHtml(m, 'foto') + '<span class="txt"><strong>' + esc(m.nome) + '</strong>' + etiquetas(m) + '<span>' + esc(info) + '</span></span></button>';
+  }).join('') + '<button type="button" class="maq nova" id="btnNovaGrelha">+ Nova máquina</button>';
+}
+
+function desenharPartes(){
+  var html = todasPartes().map(function(p){
+    var ids = Object.keys(maquinas).filter(function(id){ return partesDe(maquinas[id]).indexOf(p) >= 0; });
+    if(!ids.length) return '';
+    ids.sort(function(a, b){ return maquinas[a].nome.localeCompare(maquinas[b].nome, 'pt'); });
+    var ult = '';
+    diasOrdenados().some(function(k){ var d = dias[k]; if(d.ordem.some(function(id){ return cheias(d.s[id]).length && parteDoDia(d, id) === p; })){ ult = k; return true; } return false; });
+    return '<div class="parte"><div class="parte-topo"><strong>' + esc(p) + '<span class="ult">' + (ult ? 'Último treino: ' + esc(nomeDia(ult, true)) : 'Ainda sem treinos') + '</span></strong><button type="button" class="ver" data-graf-parte="' + esc(p) + '">Gráfico ›</button></div>' +
+      '<div class="parte-maqs">' + ids.map(function(id){ return '<button type="button" data-abrir="' + esc(id) + '">' + fotoHtml(maquinas[id], 'mini') + '<span>' + esc(maquinas[id].nome) + '</span></button>'; }).join('') + '</div></div>';
+  }).join('');
+  var sem = Object.keys(maquinas).filter(function(id){ return !partesDe(maquinas[id]).length; });
+  if(sem.length) html += '<div class="parte"><div class="parte-topo"><strong>Sem grupo muscular</strong><span>Toca para atribuir</span></div><div class="parte-maqs">' + sem.map(function(id){ return '<button type="button" data-abrir="' + esc(id) + '">' + fotoHtml(maquinas[id], 'mini') + '<span>' + esc(maquinas[id].nome) + '</span></button>'; }).join('') + '</div></div>';
+  $('partes').innerHTML = html || '<div class="vazio">Quando criares máquinas, aparecem aqui agrupadas por grupo muscular.</div>';
+}
+$('partes').addEventListener('click', function(e){ var g = e.target.closest('[data-graf-parte]'); if(g){ abrirParte(g.dataset.grafParte); return; } var b = e.target.closest('[data-abrir]'); if(b) abrirMaquina(b.dataset.abrir); });
+
+function desenharHist(){
+  var ks = diasOrdenados();
+  $('hist').innerHTML = ks.length ? ks.slice(0, histLimite).map(function(k){
+    var d = dias[k], n = 0, v = 0;
+    d.ordem.forEach(function(id){ var l = d.s[id] || []; n += cheias(l).length; v += volume(l); });
+    return '<li><button type="button" data-ir="' + esc(k) + '"><span class="d">' + esc(nomeDia(k, true)) + ' ' + deChave(k).getFullYear() + esc(rotuloTreino(k)) + '</span><span class="r">' + d.ordem.length + (d.ordem.length === 1 ? ' exercício' : ' exercícios') + ' · ' + n + (n === 1 ? ' série' : ' séries') + '<br>' + fmt(v) + ' kg</span></button></li>';
+  }).join('') : '<li class="vazio">Os teus treinos aparecem aqui.</li>';
+  $('btnMais').classList.toggle('escondido', ks.length <= histLimite);
+}
+
+/* ---------- ações no treino ---------- */
+function garantirDia(k){ if(!dias[k]) dias[k] = diaVazio(); return dias[k]; }
+var filtroAtual = '';
+function escolherMaquina(id){
+  var ps = partesDe(maquinas[id]);
+  if(filtroAtual && ps.indexOf(filtroAtual) >= 0){ adicionarAoTreino(id, filtroAtual); return; } // já escolheste o grupo no filtro
+  if(ps.length < 2){ adicionarAoTreino(id, ps[0]); return; }
+  abrirPainel(topoPainel('Que grupo muscular vais trabalhar?') +
+    '<div class="cartao-topo" style="margin-bottom:14px">' + fotoHtml(maquinas[id], 'mini') + '<div class="nome"><strong>' + esc(maquinas[id].nome) + '</strong><span class="sub">Esta máquina trabalha vários grupos musculares. Escolhe o de hoje.</span></div></div>' +
+    '<div class="chips">' + ps.map(function(p){ return '<button type="button" data-parte-hoje="' + esc(p) + '" data-maq-hoje="' + esc(id) + '">' + esc(p) + '</button>'; }).join('') + '</div>');
+}
+function adicionarAoTreino(id, parte){ // a mesma máquina pode entrar várias vezes no treino
+  var d = garantirDia(diaAtual), key = 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+  if(!d.m) d.m = {};
+  d.m[key] = id;
+  if(parte){ if(!d.g) d.g = {}; d.g[key] = parte; }
+  d.ordem.push(key);
+  d.s[key] = [{r:null, p:null}];
+  delete d.fim;
+  if(!d.ini && dataDe(diaAtual) === hoje()) d.ini = new Date().toISOString();
+  gravarDia(diaAtual); fecharPainel(); desenhar();
+  focarSerie(key, 0, 'r');
+}
+$('treino').addEventListener('change', function(e){
+  var t = e.target;
+  if(t.dataset && t.dataset.nota){
+    var dn = garantirDia(diaAtual); if(!dn.n) dn.n = {};
+    var txt = t.value.trim();
+    if(txt) dn.n[t.dataset.nota] = txt; else delete dn.n[t.dataset.nota];
+    gravarDia(diaAtual);
+    return;
+  }
+  if(!t.dataset || !t.dataset.maq) return;
+  aplicarSerie(t);
+});
+function focarSerie(id, i, c){
+  abrirTreino();
+  var el = $('treino').querySelector('input[data-maq="' + id + '"][data-i="' + i + '"][data-c="' + c + '"]');
+  if(el){ el.focus(); el.scrollIntoView({block:'center', behavior:'smooth'}); }
+}
+function aplicarSerie(t){
+  var id = t.dataset.maq, i = +t.dataset.i, d = dias[diaAtual], l = d && d.s[id]; if(!l || !l[i]) return;
+  var txt = String(t.value).replace(',', '.').trim(), v = txt === '' ? null : parseFloat(txt);
+  if(v !== null && (!isFinite(v) || v < 0)) v = null;
+  if(v !== null && t.dataset.c === 'r') v = Math.round(v);
+  if(l[i][t.dataset.c] === v) return;
+  l[i][t.dataset.c] = v;
+  var card = $('treino').querySelector('[data-card="' + id + '"]');
+  if(card) card.querySelector('.vol').textContent = volTxt(l);
+  gravarDia(diaAtual); atualizarResumo(); desenharGrelha(); desenharPartes(); desenharHist();
+}
+// ao começar a escrever na última série, abre logo a próxima, com os campos limpos
+$('treino').addEventListener('input', function(e){
+  var t = e.target; if(!t.dataset || !t.dataset.maq || t.value === '') return;
+  var id = t.dataset.maq, d = dias[diaAtual], l = d && d.s[id]; if(!l || +t.dataset.i !== l.length - 1) return;
+  var card = $('treino').querySelector('[data-card="' + id + '"]'); if(!card) return;
+  l.push({r:null, p:null});
+  card.querySelector('.series').insertAdjacentHTML('beforeend', linhaSerie(id, l.length - 1, l[l.length - 1], dica(id, l.length - 1, l)));
+  gravarDia(diaAtual);
+});
+$('treino').addEventListener('keydown', function(e){
+  var t = e.target; if(e.key !== 'Enter' || !t.dataset || !t.dataset.maq) return;
+  e.preventDefault();
+  var id = t.dataset.maq, i = +t.dataset.i;
+  aplicarSerie(t);
+  if(t.dataset.c === 'r') focarSerie(id, i, 'p'); else focarSerie(id, i + 1, 'r');
+});
+$('treino').addEventListener('click', function(e){
+  var b = e.target.closest('button,[data-abrir]'); if(!b) return;
+  var d = dias[diaAtual];
+  if(b.dataset.serie){
+    var l = d.s[b.dataset.serie] || (d.s[b.dataset.serie] = []), ult = l[l.length - 1];
+    if(!ult || ult.r !== null || ult.p !== null){ l.push({r:null, p:null}); gravarDia(diaAtual); desenhar(); }
+    focarSerie(b.dataset.serie, l.length - 1, 'r');
+  } else if(b.dataset.mudarParte){
+    if(!d.g) d.g = {};
+    d.g[b.dataset.maqParte] = b.dataset.mudarParte;
+    Array.prototype.forEach.call(b.parentNode.children, function(c){ c.setAttribute('aria-pressed', c === b); });
+    gravarDia(diaAtual); desenharPartes();
+  } else if(b.dataset.proximo){
+    var fechou = fecharMaquina(b.dataset.proximo);
+    gravarDia(diaAtual); desenhar();
+    if(!fechou) avisar('Sem séries preenchidas, a máquina saiu do treino.');
+    $('btnAdicionar').click();
+  } else if(b.dataset.concluir){
+    concluirTreino();
+  } else if(b.dataset.editar){
+    var ide = b.dataset.editar;
+    if(d.f) delete d.f[ide];
+    delete d.fim;
+    d.s[ide].push({r:null, p:null});
+    gravarDia(diaAtual); desenhar(); focarSerie(ide, d.s[ide].length - 1, 'r');
+  } else if(b.hasAttribute('data-resumo')){
+    mostrarResumoFim();
+  } else if(b.dataset.apagarSerie){
+    var la = d.s[b.dataset.apagarSerie];
+    la.splice(+b.dataset.i, 1);
+    var ul = la[la.length - 1];
+    if(!ul || ul.r !== null || ul.p !== null) la.push({r:null, p:null}); // há sempre uma série vazia pronta a preencher
+    gravarDia(diaAtual); desenhar();
+  } else if(b.dataset.tirar){
+    var id = b.dataset.tirar, guard = {s:d.s[id], n:(d.n || {})[id], g:(d.g || {})[id], m:(d.m || {})[id], pos:d.ordem.indexOf(id)};
+    d.ordem.splice(guard.pos, 1); delete d.s[id]; if(d.n) delete d.n[id]; if(d.g) delete d.g[id]; if(d.m) delete d.m[id];
+    gravarDia(diaAtual); desenhar();
+    mostrarDesfazer(function(){ var dd = garantirDia(diaAtual); dd.ordem.splice(guard.pos, 0, id); dd.s[id] = guard.s; if(guard.n){ if(!dd.n) dd.n = {}; dd.n[id] = guard.n; } if(guard.g){ if(!dd.g) dd.g = {}; dd.g[id] = guard.g; } if(guard.m){ if(!dd.m) dd.m = {}; dd.m[id] = guard.m; } gravarDia(diaAtual); desenhar(); });
+  } else if(b.dataset.abrir) abrirMaquina(b.dataset.abrir);
+});
+function fecharMaquina(id){ // tira as séries vazias e fecha o cartão; devolve false se não sobrou nenhuma série
+  var d = dias[diaAtual]; if(!d || !d.s[id]) return false;
+  // aplica o que estiver escrito e ainda não foi gravado
+  Array.prototype.forEach.call($('treino').querySelectorAll('[data-card="' + id + '"] input[data-maq]'), aplicarSerie);
+  var ta = $('treino').querySelector('textarea[data-nota="' + id + '"]');
+  if(ta){ if(!d.n) d.n = {}; if(ta.value.trim()) d.n[id] = ta.value.trim(); else delete d.n[id]; }
+  d.s[id] = cheias(d.s[id]);
+  if(!d.s[id].length){ d.ordem.splice(d.ordem.indexOf(id), 1); delete d.s[id]; if(d.n) delete d.n[id]; if(d.g) delete d.g[id]; if(d.m) delete d.m[id]; return false; }
+  if(!d.f) d.f = {};
+  d.f[id] = true;
+  return true;
+}
+function concluirTreino(){
+  var d = dias[diaAtual]; if(!d) return;
+  d.ordem.slice().forEach(function(id){ if(!(d.f || {})[id]) fecharMaquina(id); });
+  if(!d.ordem.length){ gravarDia(diaAtual); desenhar(); avisar('Ainda não há séries preenchidas neste treino.'); return; }
+  d.fim = new Date().toISOString();
+  gravarDia(diaAtual); desenhar(); $('secTreino').scrollIntoView({behavior:'smooth'}); mostrarResumoFim();
+}
+function duracao(d){
+  if(!d || !d.ini || !d.fim) return '';
+  var min = Math.round((new Date(d.fim) - new Date(d.ini)) / 60000);
+  if(!isFinite(min) || min < 1 || min > 600) return '';
+  return min < 60 ? min + ' min' : Math.floor(min / 60) + 'h' + d2(min % 60);
+}
+function totaisPartes(d){ // cada máquina conta para a parte do corpo trabalhada nesse dia
+  var t = {}, rp = {}, ordem = [];
+  d.ordem.forEach(function(id){
+    var v = volume(d.s[id] || []), p = parteDoDia(d, id);
+    if(!(p in t)){ t[p] = 0; rp[p] = 0; ordem.push(p); } t[p] += v; rp[p] += reps(d.s[id] || []);
+  });
+  return ordem.map(function(p){ return [p, t[p], rp[p]]; }).sort(function(a, b){ return b[1] - a[1]; });
+}
+function mostrarResumoFim(){
+  var d = dias[diaAtual]; if(!d) return;
+  var nS = 0, vol = 0, nR = 0, partes = [];
+  d.ordem.forEach(function(id){ nR += reps(d.s[id] || []); nS += cheias(d.s[id]).length; vol += volume(d.s[id] || []); partesDe(maquinas[maqDe(d, id)]).forEach(function(p){ if(partes.indexOf(p) < 0) partes.push(p); }); });
+  abrirPainel('<div class="painel-topo"><h2 style="margin:0">Treino concluído</h2></div>' +
+    '<p class="sub">' + esc(nomeDia(diaAtual).replace(/^./, function(c){ return c.toUpperCase(); }) + rotuloTreino(diaAtual)) + '</p>' +
+    '<div class="fim-numeros"><div><b>' + d.ordem.length + '</b><span>' + (d.ordem.length === 1 ? 'exercício' : 'exercícios') + '</span></div>' + (duracao(d) ? '<div><b>' + duracao(d) + '</b><span>duração</span></div>' : '') + '<div><b>' + fmt(vol) + '</b><span>kg levantados</span></div>' +
+      '<div><b>' + nR + '</b><span>repetições</span></div><div><b>' + (nR ? fmt(vol / nR) : '0') + '</b><span>kg por repetição, em média</span></div></div>' +
+    '<p class="sub" style="margin-bottom:6px">Peso total por grupo muscular</p>' +
+    '<ul class="hist-maq">' + totaisPartes(d).map(function(t){ return '<li><span style="white-space:normal;text-transform:none">' + esc(t[0]) + '</span><span style="color:var(--ink);font:600 1.05rem/1.2 var(--num)">' + fmt(t[1]) + ' kg<em style="color:var(--muted);font:400 .8rem/1.3 var(--corpo)">' + t[2] + ' rep. · média ' + (t[2] ? fmt(t[1] / t[2]) : '0') + ' kg</em></span></li>'; }).join('') + '</ul>' +
+    '<div class="linha-botoes" style="margin-top:16px"><button type="button" class="principal" data-fechar>Fechar</button></div>');
+}
+function mostrarDesfazer(fn){
+  var a = $('aviso');
+  a.innerHTML = 'Exercício apagado. <button type="button" style="min-height:32px;padding:4px 12px;margin-left:6px;color:inherit;border-color:currentColor">Desfazer</button>';
+  a.classList.remove('escondido');
+  a.querySelector('button').onclick = function(){ fn(); a.classList.add('escondido'); };
+  clearTimeout(avisar.t); avisar.t = setTimeout(function(){ a.classList.add('escondido'); }, 5000);
+}
+$('diaAnt').addEventListener('click', function(){ diaAtual = somarDias(diaAtual, -1); desenharDia(); });
+$('diaSeg').addEventListener('click', function(){ if(diaAtual < hoje()){ diaAtual = somarDias(diaAtual, 1); desenharDia(); } });
+$('btnHoje').addEventListener('click', function(){ diaAtual = hoje(); desenharDia(); });
+$('hist').addEventListener('click', function(e){ var b = e.target.closest('[data-ir]'); if(b){ diaAtual = b.dataset.ir; desenharDia(); abrirTreino(); fecharMenu(); $('secTreino').scrollIntoView({behavior:'smooth'}); } });
+$('btnMais').addEventListener('click', function(){ histLimite += 20; desenharHist(); });
+$('grelha').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if(!b) return;
+  if(b.id === 'btnNovaGrelha') abrirNova(false); else if(b.dataset.abrir) abrirMaquina(b.dataset.abrir);
+});
+
+/* ---------- painéis ---------- */
+function abrirPainel(html){ $('painel').innerHTML = html; $('painelFundo').classList.remove('escondido'); document.body.style.overflow = 'hidden'; }
+function fecharPainel(){ $('painelFundo').classList.add('escondido'); $('painel').innerHTML = ''; if($('menuFundo').classList.contains('escondido')) document.body.style.overflow = ''; }
+$('painelFundo').addEventListener('click', function(e){ if(e.target === this) fecharPainel(); });
+document.addEventListener('keydown', function(e){ if(e.key !== 'Escape') return; if(!$('grupoFundo').classList.contains('escondido')) fecharMenuGrupo(); else if(!$('painelFundo').classList.contains('escondido')) fecharPainel(); else fecharMenu(); });
+var topoPainel = function(t){ return '<div class="painel-topo"><h2 style="margin:0">' + t + '</h2><button type="button" class="icone" data-fechar aria-label="Fechar">✕</button></div>'; };
+
+$('btnAdicionar').addEventListener('click', function(){
+  var ids = Object.keys(maquinas);
+  if(!ids.length){ abrirNova(true); return; }
+  var no = (dias[diaAtual] || diaVazio()).ordem;
+  ids.sort(function(a, b){ // as usadas mais recentemente primeiro
+    var ha = historicoMaq(a)[0], hb = historicoMaq(b)[0];
+    return (hb ? hb.k : '') .localeCompare(ha ? ha.k : '') || maquinas[a].nome.localeCompare(maquinas[b].nome, 'pt');
+  });
+  filtroAtual = '';
+  var usadas = todasPartes().filter(function(p){ return ids.some(function(id){ return partesDe(maquinas[id]).indexOf(p) >= 0; }); });
+  abrirPainel(topoPainel('Escolhe a máquina ou o grupo muscular') +
+    (usadas.length ? '<div class="chips chips-filtro" id="filtroPartes"><button type="button" data-filtro="" aria-pressed="true">Todas</button>' + usadas.map(function(p){ return '<button type="button" data-filtro="' + esc(p) + '" aria-pressed="false">' + esc(p) + '</button>'; }).join('') + '</div>' : '') +
+    '<div class="grelha">' + ids.map(function(id){
+      var vezes = no.filter(function(x){ return maqDe(dias[diaAtual], x) === id; }).length;
+      return '<button type="button" class="maq" data-escolher="' + esc(id) + '" data-partes="' + esc(partesDe(maquinas[id]).join('|')) + '">' + fotoHtml(maquinas[id], 'foto') + '<span class="txt"><strong>' + esc(maquinas[id].nome) + '</strong>' + etiquetas(maquinas[id]) + (vezes ? '<span>Já ' + (vezes === 1 ? 'entrou 1 vez' : 'entrou ' + vezes + ' vezes') + ' hoje</span>' : '') + '</span></button>';
+    }).join('') + '<button type="button" class="maq nova" data-nova>+ Nova máquina</button></div>');
+});
+
+var fotoPendente = null, fotoAlvo = null;
+function abrirNova(juntar){
+  fotoPendente = null;
+  abrirPainel('<div class="painel-topo"><h2 style="margin:0">Nova máquina</h2></div>' +
+    '<div class="campo"><label for="novoNome">Nome da máquina</label><input type="text" id="novoNome" maxlength="60" placeholder="Por exemplo: Leg press" autocomplete="off"></div>' +
+    '<div class="campo"><label>Grupos musculares que trabalha (podes escolher vários)</label>' + chipsPartes([]) + '</div>' +
+    '<div id="novaFotoVer"></div>' +
+    '<div class="linha-botoes"><button type="button" data-foto="nova">Adicionar foto</button></div>' +
+    '<p class="nota erro" id="novaErro"></p>' +
+    '<div class="linha-botoes"><button type="button" class="principal" data-criar="' + (juntar ? 1 : 0) + '">' + (juntar ? 'Criar e juntar ao treino' : 'Criar máquina') + '</button><button type="button" class="perigo" data-fechar>Apagar</button></div>');
+  setTimeout(function(){ var i = $('novoNome'); if(i) i.focus(); }, 50);
+}
+
+function abrirMaquina(id){
+  var m = maquinas[id]; if(!m) return;
+  var h = historicoMaq(id);
+  abrirPainel('<div class="painel-topo"><h2 style="margin:0">' + esc(m.nome) + '</h2></div>' + '<input type="hidden" id="painelMaq" value="' + esc(id) + '">' +
+    (m.foto ? fotoHtml(m, 'foto-grande') : '') +
+    '<div class="linha-botoes"><button type="button" data-foto="' + esc(id) + '">' + (m.foto ? 'Mudar foto' : 'Adicionar foto') + '</button>' +
+      (m.foto ? '<button type="button" data-sem-foto="' + esc(id) + '">Remover foto</button>' : '') + '</div>' +
+    '<div class="campo"><label for="editNome">Nome</label><input type="text" id="editNome" maxlength="60" value="' + esc(m.nome) + '" data-maq-nome="' + esc(id) + '"></div>' +
+    '<div class="campo"><label>Grupos musculares que trabalha (podes escolher vários)</label>' + chipsPartes(partesDe(m)) + '</div>' +
+    '<h2 style="margin-top:14px">Evolução</h2>' +
+    (h.length ? opcoesGraf('maq') : '') +
+    (h.length ? '<ul class="hist-maq">' + h.map(function(x){ return '<li><span>' + esc(nomeDia(x.k, true)) + ' ' + String(deChave(x.k).getFullYear()).slice(2) + esc(rotuloTreino(x.k)) + '</span><span>' + esc(seriesTxt(x.s)) + (x.n ? '<em>' + esc(x.n) + '</em>' : '') + '</span></li>'; }).join('') + '</ul>'
+              : '<p class="nota">Ainda não usaste esta máquina.</p>') +
+    '<div class="linha-botoes" style="margin-top:18px"><button type="button" class="principal" data-gravar="' + esc(id) + '">Gravar máquina</button><button type="button" class="perigo" data-pedir-apagar="' + esc(id) + '">Apagar máquina</button></div><div id="zonaApagar"></div>');
+  if(h.length){ graf = {tipo:'maq', alvo:id, met:graf.tipo === 'maq' ? graf.met : 'max', per:graf.per}; desenharGraf(); }
+}
+
+/* ---------- gráficos por data: por máquina ou por parte do corpo ---------- */
+var graf = {tipo:'', alvo:'', met:'max', per:'tudo'};
+var METRICAS = {
+  maq:[['max','Peso máximo','kg'],['vol','Volume','kg'],['reps','Repetições',''],['series','Séries','']],
+  parte:[['vol','Volume','kg'],['series','Séries',''],['reps','Repetições',''],['maqs','Máquinas','']]
+};
+var PERIODOS = [['1m','1 mês',30],['3m','3 meses',91],['1a','1 ano',365],['tudo','Tudo',0]];
+function opcoesGraf(tipo){
+  return '<div class="graf-opcoes">' +
+    '<div class="chips" id="grafMet">' + METRICAS[tipo].map(function(m){ return '<button type="button" data-met="' + m[0] + '">' + m[1] + '</button>'; }).join('') + '</div>' +
+    '<div class="chips" id="grafPer">' + PERIODOS.map(function(p){ return '<button type="button" data-per="' + p[0] + '">' + p[1] + '</button>'; }).join('') + '</div>' +
+  '</div><div class="fig" id="figPainel"><svg role="img" aria-label="Gráfico por data"></svg></div><div class="graf-resumo" id="grafResumo"></div>';
+}
+function pontosGraf(){
+  var pts = [], per = PERIODOS.filter(function(p){ return p[0] === graf.per; })[0], corte = per && per[2] ? somarDias(hoje(), -per[2]) : '';
+  diasOrdenados().slice().reverse().forEach(function(k){
+    if(corte && dataDe(k) < corte) return;
+    var d = dias[k], ids = d.ordem.filter(function(id){ return graf.tipo === 'maq' ? maqDe(d, id) === graf.alvo : parteDoDia(d, id) === graf.alvo; });
+    var todas = [], nm = 0;
+    ids.forEach(function(id){ var c = cheias(d.s[id]); if(c.length){ nm++; todas = todas.concat(c); } });
+    if(!todas.length) return;
+    var v = graf.met === 'max' ? Math.max.apply(null, todas.map(function(x){ return Number(x.p) || 0; }))
+          : graf.met === 'vol' ? volume(todas)
+          : graf.met === 'reps' ? todas.reduce(function(t, x){ return t + (Number(x.r) || 0); }, 0)
+          : graf.met === 'series' ? todas.length : nm;
+    var ult = pts[pts.length - 1];
+    if(ult && ult.k === dataDe(k)) ult.v = graf.met === 'max' ? Math.max(ult.v, v) : ult.v + v;
+    else pts.push({k:dataDe(k), v:v});
+  });
+  return pts;
+}
+function desenharGraf(){
+  var fig = $('figPainel'); if(!fig) return;
+  Array.prototype.forEach.call($('grafMet').children, function(b){ b.setAttribute('aria-pressed', b.dataset.met === graf.met); });
+  Array.prototype.forEach.call($('grafPer').children, function(b){ b.setAttribute('aria-pressed', b.dataset.per === graf.per); });
+  var met = METRICAS[graf.tipo].filter(function(m){ return m[0] === graf.met; })[0], un = met[2] ? ' ' + met[2] : '';
+  var pts = pontosGraf(), s = fig.querySelector('svg'), vz = fig.querySelector('.graf-vazio');
+  if(vz) vz.remove();
+  if(!pts.length){ s.innerHTML = ''; fig.insertAdjacentHTML('beforeend', '<div class="graf-vazio">Sem treinos neste período.</div>'); $('grafResumo').innerHTML = ''; return; }
+  var ult = pts[pts.length - 1], melhor = Math.max.apply(null, pts.map(function(p){ return p.v; })), dif = ult.v - pts[0].v;
+  $('grafResumo').innerHTML = '<span>Último: <b>' + fmt(ult.v) + esc(un) + '</b></span><span>Melhor: <b>' + fmt(melhor) + esc(un) + '</b></span>' +
+    (pts.length > 1 ? '<span>Variação no período: <b>' + (dif > 0 ? '+' : '') + fmt(dif) + esc(un) + '</b></span>' : '') + '<span>' + pts.length + (pts.length === 1 ? ' dia de treino' : ' dias de treino') + '</span>';
+  s.setAttribute('aria-label', met[1] + ' por data');
+  function draw(){
+    var W = s.clientWidth, H = s.clientHeight; if(!W || !H) return;
+    var pr = 12, pt = 12, pb = 26;
+    var vs = pts.map(function(p){ return p.v; }), mn = Math.min.apply(null, vs), mx = Math.max.apply(null, vs);
+    if(graf.met !== 'max'){ mn = 0; }
+    if(mx === mn){ mx = mn + (mn ? mn * .2 : 5); mn = Math.max(0, mn - (mx - mn)); }
+    var pad = (mx - mn) * .1; if(graf.met === 'max') mn = Math.max(0, mn - pad); mx += pad;
+    var tk = function(v){ return mx - mn > 20 ? Math.round(v).toLocaleString('pt-PT') : fmt(v); };
+    var pl = Math.max(30, Math.max(tk(mn).length, tk(mx).length) * 7.5 + 12);
+    var t0 = deChave(pts[0].k).getTime(), t1 = deChave(ult.k).getTime();
+    var x = function(k){ return t1 === t0 ? pl + (W - pl - pr) / 2 : pl + (deChave(k).getTime() - t0) / (t1 - t0) * (W - pl - pr); };
+    var y = function(v){ return pt + (1 - (v - mn) / (mx - mn)) * (H - pt - pb); };
+    var o = '';
+    [mn, (mn + mx) / 2, mx].forEach(function(v){ o += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y(v) + '" y2="' + y(v) + '" stroke="var(--line)"/><text x="' + (pl - 6) + '" y="' + (y(v) + 4) + '" text-anchor="end" font-size="12" fill="var(--muted)">' + tk(v) + '</text>'; });
+    if(pts.length > 1) o += '<polyline fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points="' + pts.map(function(p){ return x(p.k) + ',' + y(p.v); }).join(' ') + '"/>';
+    pts.forEach(function(p, i){ var u = i === pts.length - 1; o += '<circle cx="' + x(p.k) + '" cy="' + y(p.v) + '" r="' + (u ? 5 : 3.5) + '" fill="' + (u ? 'var(--hot)' : 'var(--accent)') + '"><title>' + nomeDia(p.k, true) + ': ' + fmt(p.v) + un + '</title></circle>'; });
+    var f = function(k){ var d = deChave(k); return d.getDate() + '/' + (d.getMonth() + 1) + (graf.per === '1a' || graf.per === 'tudo' ? '/' + String(d.getFullYear()).slice(2) : ''); };
+    if(t1 === t0) o += '<text x="' + x(ult.k) + '" y="' + (H - 6) + '" font-size="12" fill="var(--muted)" text-anchor="middle">' + f(ult.k) + '</text>';
+    else {
+      o += '<text x="' + pl + '" y="' + (H - 6) + '" font-size="12" fill="var(--muted)" text-anchor="start">' + f(pts[0].k) + '</text>';
+      o += '<text x="' + (W - pr) + '" y="' + (H - 6) + '" font-size="12" fill="var(--muted)" text-anchor="end">' + f(ult.k) + '</text>';
+      if(W > 360 && pts.length > 2){ var meio = chaveData(new Date((t0 + t1) / 2)); o += '<text x="' + x(meio) + '" y="' + (H - 6) + '" font-size="12" fill="var(--muted)" text-anchor="middle">' + f(meio) + '</text>'; }
+    }
+    s.innerHTML = o;
+  }
+  if(desenharGraf.ro) desenharGraf.ro.disconnect();
+  desenharGraf.ro = new ResizeObserver(draw); desenharGraf.ro.observe(s); draw();
+}
+
+function abrirParte(p){
+  var ids = Object.keys(maquinas).filter(function(id){ return partesDe(maquinas[id]).indexOf(p) >= 0; })
+    .sort(function(a, b){ return maquinas[a].nome.localeCompare(maquinas[b].nome, 'pt'); });
+  var ks = diasOrdenados().filter(function(k){ return dias[k].ordem.some(function(id){ return cheias(dias[k].s[id]).length && parteDoDia(dias[k], id) === p; }); });
+  abrirPainel(topoPainel(esc(p)) +
+    '<div class="parte-maqs" style="margin-bottom:12px">' + ids.map(function(id){ return '<button type="button" data-abrir-maq="' + esc(id) + '">' + fotoHtml(maquinas[id], 'mini') + '<span>' + esc(maquinas[id].nome) + '</span></button>'; }).join('') + '</div>' +
+    '<h2>Evolução</h2>' +
+    (ks.length ? opcoesGraf('parte') +
+      '<ul class="hist-maq">' + ks.map(function(k){
+        var d = dias[k], nomes = [], n = 0, v = 0;
+        d.ordem.forEach(function(id){ var c = cheias(d.s[id]); if(c.length && parteDoDia(d, id) === p){ var nmq = (maquinas[maqDe(d, id)] || {nome:'Máquina apagada'}).nome; if(nomes.indexOf(nmq) < 0) nomes.push(nmq); n += c.length; v += volume(c); } });
+        return '<li><span>' + esc(nomeDia(k, true)) + ' ' + String(deChave(k).getFullYear()).slice(2) + esc(rotuloTreino(k)) + '</span><span>' + n + (n === 1 ? ' série' : ' séries') + ' · ' + fmt(v) + ' kg<em>' + esc(nomes.join(', ')) + '</em></span></li>';
+      }).join('') + '</ul>'
+      : '<p class="nota">Ainda não treinaste ' + esc(p.toLowerCase()) + '.</p>'));
+  if(ks.length){ graf = {tipo:'parte', alvo:p, met:graf.tipo === 'parte' ? graf.met : 'vol', per:graf.per}; desenharGraf(); }
+}
+
+$('painel').addEventListener('click', function(e){
+  var b = e.target.closest('button'); if(!b) return;
+  if(b.hasAttribute('data-fechar')) fecharPainel();
+  else if(b.dataset.gravar){
+    var ig = b.dataset.gravar, mg = maquinas[ig];
+    if(mg){
+      var nmg = ($('editNome') ? $('editNome').value : mg.nome).trim();
+      if(nmg) mg.nome = nmg;
+      mg.partes = partesEscolhidas();
+      gravarMaq(ig);
+    }
+    fecharPainel(); desenhar(); avisar('Máquina gravada.');
+  }
+  else if(b.dataset.met){ graf.met = b.dataset.met; desenharGraf(); }
+  else if(b.dataset.per){ graf.per = b.dataset.per; desenharGraf(); }
+  else if(b.dataset.abrirMaq) abrirMaquina(b.dataset.abrirMaq);
+  else if(b.dataset.parte != null){
+    if(toqueLongo.disparou){ toqueLongo.disparou = false; return; }
+    b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
+    guardarPartesPainel();
+  }
+  else if(b.hasAttribute('data-outra')){
+    var inp = $('outraParte'), v = inp.value.trim().replace(/\s+/g, ' ');
+    if(!v){ inp.focus(); return; }
+    v = v.charAt(0).toUpperCase() + v.slice(1);
+    var ex = Array.prototype.filter.call($('chipsPartes').children, function(c){ return c.dataset.parte.toLowerCase() === v.toLowerCase(); })[0];
+    if(ex) ex.setAttribute('aria-pressed', 'true');
+    else {
+      var nb = document.createElement('button'); nb.type = 'button'; nb.dataset.parte = v; nb.setAttribute('aria-pressed', 'true'); nb.textContent = v; $('chipsPartes').appendChild(nb);
+      if(listaGrupos().indexOf(v) < 0){ grupos = listaGrupos().concat([v]); gravarCfg(); }
+    }
+    inp.value = ''; guardarPartesPainel();
+  }
+  else if(b.dataset.filtro != null){
+    Array.prototype.forEach.call($('filtroPartes').children, function(c){ c.setAttribute('aria-pressed', c === b ? 'true' : 'false'); });
+    var f = b.dataset.filtro; filtroAtual = f;
+    Array.prototype.forEach.call($('painel').querySelectorAll('[data-escolher]'), function(m){ m.classList.toggle('escondido', !!f && m.dataset.partes.split('|').indexOf(f) < 0); });
+  }
+  else if(b.dataset.escolher) escolherMaquina(b.dataset.escolher);
+  else if(b.dataset.parteHoje) adicionarAoTreino(b.dataset.maqHoje, b.dataset.parteHoje);
+  else if(b.hasAttribute('data-nova')) abrirNova(true);
+  else if(b.dataset.foto){ fotoAlvo = b.dataset.foto; $('ficheiroFoto').value = ''; $('ficheiroFoto').click(); }
+  else if(b.dataset.semFoto){ maquinas[b.dataset.semFoto].foto = ''; gravarMaq(b.dataset.semFoto); abrirMaquina(b.dataset.semFoto); desenhar(); }
+  else if(b.dataset.criar != null){
+    var nome = $('novoNome').value.trim();
+    if(!nome){ $('novaErro').textContent = 'Dá um nome à máquina.'; $('novoNome').focus(); return; }
+    var id = novoId();
+    maquinas[id] = {nome:nome, foto:fotoPendente || '', partes:partesEscolhidas(), criada:new Date().toISOString()};
+    gravarMaq(id);
+    if(b.dataset.criar === '1') adicionarAoTreino(id); else { fecharPainel(); desenhar(); avisar('Máquina criada.'); }
+  }
+  else if(b.dataset.pedirApagar){
+    var idA = b.dataset.pedirApagar, n = historicoMaq(idA).length;
+    $('zonaApagar').innerHTML = '<div class="confirmar"><p>Apagar “' + esc(maquinas[idA].nome) + '”' + (n ? ' e as séries de ' + n + (n === 1 ? ' treino' : ' treinos') + ' feitas nela' : '') + '? Isto não se pode desfazer.</p><div class="linha-botoes"><button type="button" class="perigo" data-apagar="' + esc(idA) + '">Sim, apagar</button><button type="button" data-fechar>Cancelar</button></div></div>';
+  }
+  else if(b.dataset.apagar){
+    var idX = b.dataset.apagar;
+    Object.keys(dias).forEach(function(k){
+      var d = dias[k], tira = d.ordem.filter(function(x){ return maqDe(d, x) === idX; });
+      if(!tira.length) return;
+      tira.forEach(function(x){ d.ordem.splice(d.ordem.indexOf(x), 1); delete d.s[x]; if(d.n) delete d.n[x]; if(d.g) delete d.g[x]; if(d.m) delete d.m[x]; if(d.f) delete d.f[x]; });
+      gravarDia(k);
+    });
+    delete maquinas[idX]; gravarMaq(idX); fecharPainel(); desenhar(); avisar('Máquina apagada.');
+  }
+});
+$('painel').addEventListener('change', function(e){
+  var t = e.target;
+  if(t.dataset && t.dataset.maqNome){
+    var nm = t.value.trim(), id = t.dataset.maqNome;
+    if(!nm){ t.value = maquinas[id].nome; return; }
+    maquinas[id].nome = nm; gravarMaq(id); desenhar();
+    $('painel').querySelector('.painel-topo h2').textContent = nm;
+  }
+});
+$('painel').addEventListener('keydown', function(e){
+  if(e.key === 'Enter' && e.target.id === 'outraParte'){ e.preventDefault(); var bo = $('painel').querySelector('[data-outra]'); if(bo) bo.click(); return; }
+  if(e.key === 'Enter' && e.target.id === 'novoNome'){ var b = $('painel').querySelector('[data-criar]'); if(b) b.click(); }
+});
+
+/* ---------- editar e apagar grupos musculares (toque longo) ---------- */
+var toqueLongo = {t:null, x:0, y:0, disparou:false};
+$('painel').addEventListener('pointerdown', function(e){
+  var b = e.target.closest('#chipsPartes [data-parte]'); if(!b) return;
+  toqueLongo.disparou = false; toqueLongo.x = e.clientX; toqueLongo.y = e.clientY;
+  clearTimeout(toqueLongo.t);
+  toqueLongo.t = setTimeout(function(){ toqueLongo.disparou = true; if(navigator.vibrate) try{ navigator.vibrate(15); }catch(er){} abrirMenuGrupo(b.dataset.parte); }, 550);
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(function(ev){ $('painel').addEventListener(ev, function(){ clearTimeout(toqueLongo.t); }); });
+$('painel').addEventListener('pointermove', function(e){ if(Math.abs(e.clientX - toqueLongo.x) > 10 || Math.abs(e.clientY - toqueLongo.y) > 10) clearTimeout(toqueLongo.t); });
+$('painel').addEventListener('contextmenu', function(e){ if(e.target.closest('#chipsPartes')) e.preventDefault(); });
+
+var grupoEdit = '';
+function usosGrupo(p){ return Object.keys(maquinas).filter(function(id){ return partesDe(maquinas[id]).indexOf(p) >= 0; }); }
+function abrirMenuGrupo(p){
+  grupoEdit = p;
+  var n = usosGrupo(p).length;
+  $('grupoMenu').innerHTML = '<div class="painel-topo"><h2 style="margin:0">Editar grupo muscular</h2></div>' +
+    '<div class="campo"><label for="grupoNome">Nome</label><input type="text" id="grupoNome" maxlength="30" autocomplete="off" value="' + esc(p) + '"></div>' +
+    '<p class="nota">' + (n ? 'Usado em ' + n + (n === 1 ? ' máquina' : ' máquinas') + '.' : 'Ainda não está em nenhuma máquina.') + '</p>' +
+    '<p class="nota erro" id="grupoErro"></p>' +
+    '<div class="linha-botoes" id="grupoBotoes"><button type="button" class="principal" data-g-gravar>Gravar</button><button type="button" class="perigo" data-g-apagar>Apagar</button><button type="button" data-g-cancelar>Cancelar</button></div>';
+  $('grupoFundo').classList.remove('escondido');
+}
+function fecharMenuGrupo(){ $('grupoFundo').classList.add('escondido'); $('grupoMenu').innerHTML = ''; grupoEdit = ''; }
+function refazerChips(trocar){
+  var c = $('chipsPartes'); if(!c) return;
+  var sel = partesEscolhidas().map(trocar).filter(Boolean);
+  c.innerHTML = botoesGrupos(sel);
+}
+function renomearGrupo(velho, novo){
+  var lg = listaGrupos().slice(), i = lg.indexOf(velho);
+  if(i >= 0) lg[i] = novo; else lg.push(novo);
+  grupos = lg; gravarCfg();
+  Object.keys(maquinas).forEach(function(id){
+    var ps = partesDe(maquinas[id]), j = ps.indexOf(velho);
+    if(j >= 0){ ps = ps.slice(); ps[j] = novo; maquinas[id].partes = ps.filter(function(x, k){ return ps.indexOf(x) === k; }); gravarMaq(id); }
+  });
+  Object.keys(dias).forEach(function(k){
+    var g = dias[k].g, mud = false;
+    if(g) Object.keys(g).forEach(function(id){ if(g[id] === velho){ g[id] = novo; mud = true; } });
+    if(mud) gravarDia(k);
+  });
+  if(graf.tipo === 'parte' && graf.alvo === velho) graf.alvo = novo;
+  refazerChips(function(x){ return x === velho ? novo : x; });
+  desenhar();
+}
+function apagarGrupo(p){
+  grupos = listaGrupos().filter(function(x){ return x !== p; }); gravarCfg();
+  usosGrupo(p).forEach(function(id){ maquinas[id].partes = partesDe(maquinas[id]).filter(function(x){ return x !== p; }); gravarMaq(id); });
+  Object.keys(dias).forEach(function(k){
+    var g = dias[k].g, mud = false;
+    if(g) Object.keys(g).forEach(function(id){ if(g[id] === p){ delete g[id]; mud = true; } });
+    if(mud) gravarDia(k);
+  });
+  refazerChips(function(x){ return x === p ? null : x; });
+  desenhar();
+}
+$('grupoFundo').addEventListener('click', function(e){
+  if(e.target === this){ fecharMenuGrupo(); return; }
+  var b = e.target.closest('button'); if(!b) return;
+  if(b.hasAttribute('data-g-cancelar')) fecharMenuGrupo();
+  else if(b.hasAttribute('data-g-gravar')){
+    var v = $('grupoNome').value.trim().replace(/\s+/g, ' ');
+    if(!v){ $('grupoErro').textContent = 'Escreve um nome.'; return; }
+    v = v.charAt(0).toUpperCase() + v.slice(1);
+    if(v !== grupoEdit && todasPartes().some(function(x){ return x !== grupoEdit && x.toLowerCase() === v.toLowerCase(); })){ $('grupoErro').textContent = 'Já existe um grupo com esse nome.'; return; }
+    if(v !== grupoEdit) renomearGrupo(grupoEdit, v);
+    fecharMenuGrupo(); avisar('Grupo muscular gravado.');
+  }
+  else if(b.hasAttribute('data-g-apagar')){
+    var n = usosGrupo(grupoEdit).length;
+    $('grupoBotoes').innerHTML = '<p style="margin:0 0 8px;width:100%">Apagar “' + esc(grupoEdit) + '”?' + (n ? ' Sai das ' + n + (n === 1 ? ' máquina' : ' máquinas') + ' que o usam.' : '') + '</p><button type="button" class="perigo" data-g-sim>Sim, apagar</button><button type="button" data-g-cancelar>Cancelar</button>';
+  }
+  else if(b.hasAttribute('data-g-sim')){
+    var ap = grupoEdit; apagarGrupo(ap); fecharMenuGrupo(); avisar('Grupo muscular apagado.');
+  }
+});
+$('grupoFundo').addEventListener('keydown', function(e){ if(e.key === 'Enter' && e.target.id === 'grupoNome'){ var g = $('grupoMenu').querySelector('[data-g-gravar]'); if(g) g.click(); } });
+
+function guardarPartesPainel(){
+  var h = $('painelMaq'); if(!h || !maquinas[h.value]) return; // máquina nova: guarda-se ao criar
+  maquinas[h.value].partes = partesEscolhidas(); gravarMaq(h.value); desenhar();
+}
+
+/* fotos: reduzidas para caberem bem no telemóvel */
+function reduzirFoto(file){
+  return new Promise(function(ok, falha){
+    var url = URL.createObjectURL(file), img = new Image();
+    img.onload = function(){
+      var lado = 640, r = Math.min(1, lado / Math.max(img.naturalWidth, img.naturalHeight));
+      var c = document.createElement('canvas'); c.width = Math.round(img.naturalWidth * r); c.height = Math.round(img.naturalHeight * r);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(url);
+      var q = .72, out = c.toDataURL('image/jpeg', q);
+      while(out.length > 120000 && q > .35){ q -= .1; out = c.toDataURL('image/jpeg', q); }
+      ok(out);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); falha(); };
+    img.src = url;
+  });
+}
+$('ficheiroFoto').addEventListener('change', function(){
+  var f = this.files && this.files[0]; if(!f) return;
+  reduzirFoto(f).then(function(foto){
+    if(fotoAlvo === 'nova'){
+      fotoPendente = foto;
+      $('novaFotoVer').innerHTML = '<img class="foto-grande" alt="" src="' + foto + '">';
+      var b = $('painel').querySelector('[data-foto="nova"]'); if(b) b.textContent = 'Mudar foto';
+    } else if(maquinas[fotoAlvo]){
+      maquinas[fotoAlvo].foto = foto; gravarMaq(fotoAlvo); abrirMaquina(fotoAlvo); desenhar();
+    }
+  }).catch(function(){ avisar('Não foi possível abrir essa imagem.'); });
+});
+
+/* ---------- cópias ---------- */
+function textoCopia(){ return JSON.stringify({tipo:'registo-ginasio', versao:1, criado:new Date().toISOString(), maquinas:maquinas, dias:dias, grupos:grupos}); }
+function avisarCopia(t, erro){ var a = $('avisoCopia'); a.textContent = t; a.className = 'nota' + (erro ? ' erro' : ''); }
+$('btnCopia').addEventListener('click', function(){
+  var nome = 'registo-ginasio-copia-' + hoje().replace(/-/g, '') + '.json';
+  var p = descargas ? descargas.save({filename:nome, data:textoCopia()}) : new Promise(function(ok, falha){
+    try{ var u = URL.createObjectURL(new Blob([textoCopia()], {type:'application/json'})), a = document.createElement('a'); a.href = u; a.download = nome; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){ URL.revokeObjectURL(u); }, 2000); ok(); }catch(e){ falha(e); }
+  });
+  p.then(function(){ avisarCopia('Cópia descarregada.'); }).catch(function(e){ if(!(e && e.code === 'declined')) avisarCopia('Não foi possível descarregar aqui. Usa “Copiar cópia”.', true); });
+});
+$('btnCopiarTexto').addEventListener('click', function(){
+  navigator.clipboard.writeText(textoCopia()).then(function(){ avisarCopia('Cópia copiada. Cola-a numa nota ou num ficheiro .json para a guardar.'); }, function(){ avisarCopia('Não foi possível copiar aqui.', true); });
+});
+$('ficheiroCopia').addEventListener('change', function(){
+  var f = this.files && this.files[0]; if(!f) return;
+  f.text().then(function(t){
+    var c = null; try{ c = JSON.parse(t); }catch(e){}
+    if(!c || c.tipo !== 'registo-ginasio' || typeof c.maquinas !== 'object' || typeof c.dias !== 'object'){ avisarCopia('Esse ficheiro não é uma cópia feita por esta app.', true); return; }
+    var nm = 0, nd = 0;
+    if(Array.isArray(c.grupos)){ var lg = listaGrupos().slice(), mudouG = false; c.grupos.forEach(function(p){ if(typeof p === 'string' && p.trim() && lg.indexOf(p) < 0){ lg.push(p); mudouG = true; } }); if(mudouG){ grupos = lg; gravarCfg(); } }
+    Object.keys(c.maquinas).forEach(function(id){ var m = c.maquinas[id]; if(m && typeof m.nome === 'string' && !maquinas[id]){ maquinas[id] = {nome:m.nome, foto:typeof m.foto === 'string' ? m.foto : '', partes:Array.isArray(m.partes) ? m.partes.filter(function(p){ return typeof p === 'string'; }) : [], criada:m.criada || ''}; gravarMaq(id); nm++; } });
+    Object.keys(c.dias).forEach(function(k){
+      var d = c.dias[k]; if(!/^\d{4}-\d{2}-\d{2}(_\d+)?$/.test(k) || !d || !Array.isArray(d.ordem)) return;
+      var alvo = garantirDia(k), mudou = false;
+      d.ordem.forEach(function(id){ if(alvo.ordem.indexOf(id) < 0 && Array.isArray(d.s[id])){ alvo.ordem.push(id); alvo.s[id] = d.s[id].map(function(x){ var n = function(v){ return v === null || v === undefined || v === '' ? null : (Number(v) || 0); }; return {r:n(x.r), p:n(x.p)}; }); if(d.n && typeof d.n[id] === 'string'){ if(!alvo.n) alvo.n = {}; alvo.n[id] = d.n[id]; } if(d.g && typeof d.g[id] === 'string'){ if(!alvo.g) alvo.g = {}; alvo.g[id] = d.g[id]; } if(d.m && typeof d.m[id] === 'string'){ if(!alvo.m) alvo.m = {}; alvo.m[id] = d.m[id]; } mudou = true; } });
+      if(mudou){ gravarDia(k); nd++; } else if(!alvo.ordem.length) delete dias[k];
+    });
+    desenhar();
+    avisarCopia('Cópia reposta: ' + nm + (nm === 1 ? ' máquina nova' : ' máquinas novas') + ' e ' + nd + (nd === 1 ? ' dia acrescentado' : ' dias acrescentados') + '. O que já tinhas ficou igual.');
+  });
+  this.value = '';
+});
+
+/* ---------- novo treino (vários por dia) ---------- */
+$('btnNovoTreino').addEventListener('click', function(){
+  abrirPainel('<div class="painel-topo"><h2 style="margin:0">Novo treino</h2></div>' +
+    '<div class="campo"><label for="dataTreino">Data</label><input type="date" id="dataTreino" value="' + hoje() + '" max="' + hoje() + '"></div>' +
+    '<p class="nota" id="notaTreino"></p>' +
+    '<div class="linha-botoes" style="margin-top:14px"><button type="button" class="principal" id="btnCriarTreino">Criar treino</button><button type="button" class="perigo" data-fechar>Cancelar</button></div>');
+  var atual = function(){
+    var v = $('dataTreino').value, n = v ? treinosDe(v).length : 0;
+    $('notaTreino').textContent = n ? 'Já há ' + n + (n === 1 ? ' treino' : ' treinos') + ' nesta data. Este vai ser o Treino ' + (proximoNum(v)) + '.' : '';
+  };
+  $('dataTreino').addEventListener('change', atual); atual();
+  $('btnCriarTreino').addEventListener('click', function(){
+    var v = $('dataTreino').value;
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){ $('notaTreino').textContent = 'Escolhe uma data.'; return; }
+    if(v > hoje()) v = hoje();
+    diaAtual = chaveTreino(v, proximoNum(v));
+    fecharPainel(); desenharDia(); abrirTreino();
+    $('secTreino').scrollIntoView({behavior:'smooth', block:'start'});
+  });
+});
+function proximoNum(data){ var ts = treinosDe(data); return ts.length ? Math.max.apply(null, ts.map(numDe)) + 1 : 1; }
+$('treinosDia').addEventListener('click', function(e){ var b = e.target.closest('[data-treino]'); if(b){ diaAtual = b.dataset.treino; desenharDia(); abrirTreino(); } });
+
+/* ---------- treino do dia recolhível ---------- */
+function abrirTreino(){ $('secTreino').classList.remove('recolhido'); $('treinoTopo').setAttribute('aria-expanded', 'true'); }
+function alternarTreino(){ var rec = $('secTreino').classList.toggle('recolhido'); $('treinoTopo').setAttribute('aria-expanded', String(!rec)); }
+$('treinoTopo').addEventListener('click', alternarTreino);
+$('treinoTopo').addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); alternarTreino(); } });
+
+/* ---------- menu (roda dentada) ---------- */
+function abrirMenu(){ desenharHist(); $('menuFundo').classList.remove('escondido'); document.body.style.overflow = 'hidden'; $('menuPainel').scrollTop = 0; }
+function fecharMenu(){ $('menuFundo').classList.add('escondido'); if($('painelFundo').classList.contains('escondido')) document.body.style.overflow = ''; }
+$('btnMenu').addEventListener('click', abrirMenu);
+$('btnFecharMenu').addEventListener('click', fecharMenu);
+$('menuFundo').addEventListener('click', function(e){ if(e.target === this) fecharMenu(); });
+
+/* ---------- apagar tudo ---------- */
+$('btnApagarTudo').addEventListener('click', function(){
+  var nm = Object.keys(maquinas).length, nd = diasOrdenados().length;
+  abrirPainel('<div class="painel-topo"><h2 style="margin:0">Apagar todos os dados?</h2></div>' +
+    '<p>Vais apagar ' + nm + (nm === 1 ? ' máquina' : ' máquinas') + ' (com as fotos), ' + nd + (nd === 1 ? ' dia de treino' : ' dias de treino') + '. Os grupos musculares criados por ti também são apagados e voltam os de origem. Isto não se pode desfazer.</p>' +
+    '<p class="nota">Se quiseres guardar alguma coisa, fecha e usa primeiro “Descarregar cópia” ou “Copiar cópia”.</p>' +
+    '<div class="linha-botoes" style="margin-top:14px"><button type="button" class="perigo" id="btnSimApagarTudo">Sim, apagar tudo</button><button type="button" data-fechar>Cancelar</button></div>');
+  $('btnSimApagarTudo').addEventListener('click', apagarTudo);
+});
+function apagarTudo(){
+  var idsM = Object.keys(maquinas), idsD = Object.keys(dias);
+  maquinas = {}; dias = {}; grupos = null; // volta à lista de origem
+  if(modo === 'db'){
+    var col = db.collection(base);
+    idsM.forEach(function(id){ col.doc('maq-' + id).delete().catch(function(){}); });
+    idsD.forEach(function(k){ col.doc('dia-' + k).delete().catch(function(){}); });
+    col.doc('cfg').set({grupos:PARTES}).catch(function(){});
+  } else {
+    gravarLocal();
+    try{ localStorage.removeItem(CHAVE); }catch(e){}
+  }
+  diaAtual = hoje(); histLimite = 10; graf = {tipo:'', alvo:'', met:'max', per:'tudo'};
+  fecharPainel(); fecharMenu(); desenhar(); avisarCopia('');
+  window.scrollTo({top:0, behavior:'smooth'});
+  avisar('Todos os dados foram apagados.');
+}
+
+/* ---------- arranque ---------- */
+async function usarLocal(){
+  modo = 'local';
+  var antigo = null;
+  try{ antigo = JSON.parse(localStorage.getItem(CHAVE) || 'null'); }catch(e){}
+  idb = await abrirIdb();
+  var g = idb ? await idbLer() : null;
+  if(!g && antigo){ g = antigo; if(idb){ maquinas = g.maquinas || {}; dias = g.dias || {}; gravarLocal(); try{ localStorage.removeItem(CHAVE); }catch(e){} } }
+  g = g || {};
+  maquinas = g.maquinas || {}; dias = g.dias || {}; grupos = Array.isArray(g.grupos) ? g.grupos : null;
+  try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
+  desenhar();
+}
+
+function instalavel(){
+  var pedido = null, bi = $('btnInstalar');
+  window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); pedido = e; bi.classList.remove('escondido'); });
+  window.addEventListener('appinstalled', function(){ pedido = null; bi.classList.add('escondido'); });
+  bi.addEventListener('click', function(){ if(!pedido) return; pedido.prompt(); pedido = null; bi.classList.add('escondido'); });
+  try{
+    if('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    }
+  }catch(e){}
+}
+
+function verificarVersao(){
+  var ultima = 0;
+  function ver(){
+    if(!/^https?:$/.test(location.protocol) || navigator.onLine === false || Date.now() - ultima < 600000) return;
+    ultima = Date.now();
+    fetch(location.href.split('#')[0].split('?')[0], {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
+      var m = /var VERSAO = '([0-9.]+)'/.exec(t);
+      if(!m || m[1] === VERSAO) return;
+      $('versaoNum').textContent = 'V' + m[1];
+      $('versaoNova').classList.remove('escondido');
+    }).catch(function(){ ultima = 0; });
+  }
+  $('btnAtualizar').addEventListener('click', function(){
+    var recarregar = function(){ location.reload(); };
+    try{
+      if('serviceWorker' in navigator) navigator.serviceWorker.getRegistration().then(function(r){ return r && r.update(); }).then(recarregar, recarregar);
+      else recarregar();
+    }catch(e){ recarregar(); }
+  });
+  window.addEventListener('online', function(){ ultima = 0; ver(); });
+  document.addEventListener('visibilitychange', function(){ if(!document.hidden) ver(); });
+  ver();
+}
+$('versaoTxt').textContent = 'Versão V' + VERSAO;
+desenhar();
+(async function iniciar(){
+  var usa = window.claude && typeof window.claude.use === 'function';
+  if(!usa){ $('btnCopia').classList.remove('escondido'); instalavel(); verificarVersao(); usarLocal(); return; }
+  $('btnCopiarTexto').classList.remove('escondido'); // só faz falta dentro do Claude
+  var user = null, uid = null;
+  try{
+    var r = await Promise.all([window.claude.use('db'), window.claude.use('user'), window.claude.use('downloads')]);
+    db = r[0]; user = r[1]; descargas = r[2];
+    if(user) uid = await user.id();
+  }catch(e){ db = null; }
+  if(descargas) $('btnCopia').classList.remove('escondido');
+  if(!db || !uid){ usarLocal(); return; }
+  base = 'data/users/' + uid;
+  var relogio = setTimeout(function(){ if(modo === 'espera') usarLocal(); }, 10000);
+  db.collection(base).onSnapshot(function(snap){
+    var nm = {}, nd = {}, ng = null;
+    snap.docs.forEach(function(doc){
+      var c = doc.data() || {};
+      if(doc.id === 'cfg'){ ng = Array.isArray(c.grupos) ? c.grupos.map(String) : null; return; }
+      if(doc.id.indexOf('maq-') === 0) nm[doc.id.slice(4)] = {nome:String(c.nome || ''), foto:String(c.foto || ''), partes:Array.isArray(c.partes) ? c.partes.map(String) : [], criada:c.criada || ''};
+      else if(doc.id.indexOf('dia-') === 0 && Array.isArray(c.ordem)) nd[doc.id.slice(4)] = JSON.parse(JSON.stringify({ordem:c.ordem, m:c.m || {}, s:c.s || {}, n:c.n || {}, f:c.f || {}, g:c.g || {}, ini:c.ini || '', fim:c.fim || ''}));
+    });
+    var igual = JSON.stringify(nm) === JSON.stringify(maquinas) && JSON.stringify(nd) === JSON.stringify(dias) && JSON.stringify(ng) === JSON.stringify(grupos);
+    clearTimeout(relogio);
+    maquinas = nm; dias = nd; grupos = ng;
+    if(modo !== 'db'){ modo = 'db'; desenhar(); }
+    else if(!igual && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('#treino'))) desenhar();
+  }, function(){
+    clearTimeout(relogio);
+    if(modo === 'espera') usarLocal();
+    else { $('estado').textContent = 'A ligação foi interrompida. Recarrega a página para continuar.'; $('estado').classList.remove('escondido'); }
+  });
+})();
+}
+</script>
+</body>
+</html>
