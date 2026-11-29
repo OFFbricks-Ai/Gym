@@ -178,6 +178,37 @@ button.concluir{border-color:var(--hot);color:var(--hot);font-weight:600}
 .etiquetas span.sel{background:var(--accent);color:var(--surface) !important}
 .chips.grupos button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #grupoFundo{z-index:25}
+.descanso{position:fixed;z-index:15;top:calc(10px + env(safe-area-inset-top,0px));left:10px;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;background:var(--accent);border-color:var(--accent);color:var(--surface);box-shadow:0 4px 14px rgba(0,0,0,.25);min-height:56px}
+.descanso span{display:grid;line-height:1.1;text-align:left}
+.descanso small{font-size:.75rem;opacity:.9}
+.descanso b{font:600 1.5rem/1 var(--num)}
+.descanso.fim{background:var(--hot);border-color:var(--hot);animation:pisca 1s ease-in-out 3}
+@keyframes pisca{50%{transform:scale(1.08)}}
+@media (prefers-reduced-motion: reduce){.descanso.fim{animation:none}}
+.plano-itens{list-style:none;margin:8px 0;padding:0}
+.plano-itens li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.plano-itens li:first-child{border-top:0}
+.plano-itens .acoes{display:flex;gap:4px}
+.plano-itens .acoes button{width:40px;min-height:40px;padding:0;border-radius:50%}
+.plano-itens select,.plano-junta select{font:500 15px/1.2 var(--corpo);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;min-height:40px;width:100%}
+.plano-itens select{grid-column:1 / -1}
+.plano-junta{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:6px}
+.sugerido{font-size:.72rem;font-weight:600;margin-left:6px;opacity:.85}
+.mens{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:10px}
+.mens input[type=number]{text-align:left}
+#mensLista li{align-items:center}
+#mensLista button{min-height:36px;padding:4px 12px;font-size:.85rem}
+.custo{margin:0 0 14px;padding:12px;border-radius:10px;background:var(--bg)}
+.custo .fim-numeros{margin:6px 0 4px}
+.custo .fim-numeros div{background:var(--surface)}
+#sairFundo{z-index:30}
+html.grande body{zoom:1.15}
+.serie input{padding:10px 12px;text-align:center}
+.serie input::-webkit-outer-spin-button,.serie input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.serie input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.serie.cab{font-size:.78rem;color:var(--muted);text-align:center;margin-bottom:-2px}
+.cabecalho h1{flex:1 1 0;min-width:0}
+#btnLetra[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface);font-weight:600}
 #menuFundo{z-index:18}
 .cabecalho{align-items:center}
 .roda{color:var(--ink);flex:none}
@@ -227,6 +258,8 @@ button.concluir{border-color:var(--hot);color:var(--hot);font-weight:600}
     <div class="treino-corpo" id="treinoCorpo"><div>
       <div id="treino"></div>
       <button type="button" class="principal" id="btnAdicionar">+ Adicionar</button>
+      <button type="button" id="btnConcluirTreino" class="concluir escondido" style="margin-left:6px">Treino concluído</button>
+      <button type="button" id="btnCancelarTreino" class="perigo escondido" style="margin-left:6px">Cancelar</button>
       <button type="button" id="btnHoje" class="escondido" style="margin-left:6px">Voltar a hoje</button>
     </div></div>
   </section>
@@ -250,6 +283,28 @@ button.concluir{border-color:var(--hot);color:var(--hot);font-weight:600}
 <div class="fundo-painel escondido" id="menuFundo"><div class="painel" role="dialog" aria-modal="true" aria-labelledby="menuTitulo" id="menuPainel">
   <div class="painel-topo"><h2 id="menuTitulo" style="margin:0">Menu</h2><button type="button" id="btnFecharMenu">Fechar</button></div>
   <section class="bloco">
+    <h2>Visualização</h2>
+    <p class="sub">Para quem vê mal: aumenta todos os textos e símbolos da app em 15%.</p>
+    <div class="linha-botoes"><button type="button" id="btnLetra" aria-pressed="false"><svg viewBox="0 0 32 16" width="34" height="17" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="8" cy="9" r="5.5"/><circle cx="24" cy="9" r="5.5"/><path d="M13.5 8.2c1.6-1.4 3.4-1.4 5 0M2.5 9L1 4M29.5 9L31 4"/></g></svg><span id="txtLetra">Aumentar 15%</span></button></div>
+  </section>
+  <section class="bloco">
+    <h2>Planos de treino</h2>
+    <p class="sub">Conjuntos de máquinas para fazer no mesmo dia (por exemplo, Treino A e Treino B). Ao criar um novo treino, a app sugere o plano seguinte.</p>
+    <ul class="hist" id="planosLista"></ul>
+    <div class="linha-botoes"><button type="button" class="principal" id="btnNovoPlano">+ Novo plano</button></div>
+  </section>
+  <section class="bloco">
+    <h2>Mensalidade do ginásio</h2>
+    <p class="sub">Quanto pagas por mês. O mês conta a partir do dia que escolheres (por exemplo, de 15 a 14). Se o preço mudar, junta o novo com a data em que começa: as contas antigas ficam com o preço antigo.</p>
+    <div class="mens">
+      <div class="campo"><label for="mensValor">Valor por mês (€)</label><input type="number" id="mensValor" inputmode="decimal" min="0" step="0.01" placeholder="Por exemplo: 35"></div>
+      <div class="campo"><label for="mensDesde">O mês começa a</label><input type="date" id="mensDesde"></div>
+    </div>
+    <p class="nota erro" id="mensErro"></p>
+    <div class="linha-botoes"><button type="button" class="principal" id="btnMens">Gravar mensalidade</button></div>
+    <ul class="hist-maq" id="mensLista"></ul>
+  </section>
+  <section class="bloco">
     <h2>Histórico</h2>
     <ul class="hist" id="hist"></ul>
     <button type="button" class="mais escondido" id="btnMais">Mostrar mais dias</button>
@@ -269,10 +324,16 @@ button.concluir{border-color:var(--hot);color:var(--hot);font-weight:600}
 
   <section class="bloco">
     <h2>Apagar todos os dados</h2>
-    <p class="sub">Apaga as máquinas, as fotos, os treinos e os grupos musculares criados por ti neste aparelho, para começares do zero. Os grupos musculares de origem ficam.</p>
+    <p class="sub">Apaga as máquinas, as fotos, os treinos e os grupos musculares criados por ti neste aparelho, para começares do zero. Os grupos musculares de origem e a mensalidade ficam.</p>
     <div class="linha-botoes"><button type="button" class="perigo" id="btnApagarTudo">Apagar todos os dados</button></div>
   </section>
 
+</div></div>
+<button type="button" id="descanso" class="descanso escondido" aria-live="polite" aria-label="Descanso. Toca para parar."><svg viewBox="0 0 44 44" width="44" height="44" aria-hidden="true"><circle cx="22" cy="22" r="19" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-width="4"/><circle id="descansoArco" cx="22" cy="22" r="19" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-dasharray="119.4" stroke-dashoffset="0" transform="rotate(-90 22 22)"/></svg><span><small id="descansoRot">Descanso</small><b id="descansoTempo">1:30</b></span></button>
+<div class="fundo-painel escondido" id="sairFundo"><div class="painel" role="alertdialog" aria-modal="true" aria-labelledby="sairTitulo">
+  <div class="painel-topo"><h2 id="sairTitulo" style="margin:0">Sair da app?</h2></div>
+  <p class="sub">Os teus treinos ficam guardados.</p>
+  <div class="linha-botoes" style="margin-top:14px"><button type="button" class="principal" id="btnFicar">Ficar</button><button type="button" class="perigo" id="btnSair">Sair</button></div>
 </div></div>
 <div class="fundo-painel escondido" id="grupoFundo"><div class="painel" role="dialog" aria-modal="true" id="grupoMenu"></div></div>
 <div class="fundo-painel escondido" id="painelFundo"><div class="painel" role="dialog" aria-modal="true" id="painel"></div></div>
@@ -281,7 +342,7 @@ button.concluir{border-color:var(--hot);color:var(--hot);font-weight:600}
 
 <script>
 {
-var VERSAO = '3.8';
+var VERSAO = '3.18';
 var CHAVE = 'registo-ginasio';
 var $ = function(id){ return document.getElementById(id); };
 var maquinas = {};   // id -> {nome, foto, criada}
@@ -323,6 +384,8 @@ function haDias(k, ref){ // 'há x dias' contados a partir do dia ref
 function diaVazio(){ return {ordem:[], s:{}, n:{}}; }
 var PARTES = ['Peito','Costas','Ombros','Bíceps','Tríceps','Antebraços','Abdominais','Lombar','Glúteos','Quadríceps','Posteriores da coxa','Gémeos','Adutores','Abdutores','Cardio'];
 function partesDe(m){ return m && Array.isArray(m.partes) ? m.partes : []; }
+var planos = []; // planos de treino: [{id, nome, itens:[{m:idMáquina, g:grupo}]}]
+var precos = []; // mensalidades: [{desde:'AAAA-MM-DD', valor:35}]
 var grupos = null; // lista dos grupos musculares (os de origem e os criados), editável; null = a de origem
 function listaGrupos(){ return Array.isArray(grupos) ? grupos : PARTES; }
 function todasPartes(){
@@ -369,7 +432,7 @@ function idbLer(){
   });
 }
 function gravarLocal(){
-  var estado = {maquinas:maquinas, dias:dias, grupos:grupos};
+  var estado = {maquinas:maquinas, dias:dias, grupos:grupos, precos:precos, planos:planos};
   if(idb){
     try{
       var tx = idb.transaction('kv', 'readwrite'); tx.objectStore('kv').put(JSON.parse(JSON.stringify(estado)), 'estado');
@@ -385,11 +448,11 @@ function gravarDia(k){
   if(d && !d.ordem.length) delete dias[k];
   if(modo === 'db'){
     var ref = db.collection(base).doc('dia-' + k);
-    (dias[k] ? ref.set({ordem:dias[k].ordem, m:dias[k].m || {}, s:dias[k].s, n:dias[k].n || {}, f:dias[k].f || {}, g:dias[k].g || {}, ini:dias[k].ini || '', fim:dias[k].fim || ''}) : ref.delete()).catch(function(){ avisar('Não foi possível guardar este treino.'); });
+    (dias[k] ? ref.set({ordem:dias[k].ordem, m:dias[k].m || {}, s:dias[k].s, n:dias[k].n || {}, f:dias[k].f || {}, plano:dias[k].plano || '', g:dias[k].g || {}, ini:dias[k].ini || '', fim:dias[k].fim || ''}) : ref.delete()).catch(function(){ avisar('Não foi possível guardar este treino.'); });
   } else gravarLocal();
 }
 function gravarCfg(){
-  if(modo === 'db') db.collection(base).doc('cfg').set({grupos:grupos || PARTES}).catch(function(){ avisar('Não foi possível guardar os grupos musculares.'); });
+  if(modo === 'db') db.collection(base).doc('cfg').set({grupos:grupos || PARTES, precos:precos, planos:planos}).catch(function(){ avisar('Não foi possível guardar os grupos musculares.'); });
   else gravarLocal();
 }
 function gravarMaq(id){
@@ -421,9 +484,9 @@ function linhaSerie(id, i, x, ph){
   var phR = ph && ph.r ? ph.r : '', phP = ph && ph.p != null ? fmt(ph.p) : '';
   return '<div class="serie">' +
     '<span class="n">' + (i + 1) + '</span>' +
-    '<label><small>reps</small><input type="number" inputmode="numeric" enterkeyhint="next" min="0" step="1" value="' + esc(vazioSe(x.r)) + '" placeholder="' + esc(phR) + '" data-maq="' + esc(id) + '" data-i="' + i + '" data-c="r" aria-label="Repetições da série ' + (i + 1) + '"></label>' +
+    '<label><input type="number" inputmode="numeric" enterkeyhint="next" min="0" step="1" value="' + esc(vazioSe(x.r)) + '" placeholder="' + esc(phR) + '" data-maq="' + esc(id) + '" data-i="' + i + '" data-c="r" aria-label="Repetições da série ' + (i + 1) + '"></label>' +
     '<span class="x">×</span>' +
-    '<label><small>kg</small><input type="number" inputmode="decimal" enterkeyhint="next" min="0" step="0.5" value="' + esc(vazioSe(x.p)) + '" placeholder="' + esc(phP) + '" data-maq="' + esc(id) + '" data-i="' + i + '" data-c="p" aria-label="Peso da série ' + (i + 1) + ' em kg"></label>' +
+    '<label><input type="number" inputmode="decimal" enterkeyhint="next" min="0" step="0.5" value="' + esc(vazioSe(x.p)) + '" placeholder="' + esc(phP) + '" data-maq="' + esc(id) + '" data-i="' + i + '" data-c="p" aria-label="Peso da série ' + (i + 1) + ' em kg"></label>' +
     '<button type="button" class="icone" data-apagar-serie="' + esc(id) + '" data-i="' + i + '" aria-label="Apagar série ' + (i + 1) + '">✕</button>' +
   '</div>';
 }
@@ -459,16 +522,17 @@ function desenharDia(){
     if((d.f || {})[id]){
       var nota = (d.n || {})[id];
       return '<div class="cartao fechado" data-card="' + esc(id) + '"><div class="cartao-topo">' + fotoHtml(m, 'mini') +
-        '<div class="nome"><strong data-abrir="' + esc(mid) + '">' + esc(m.nome) + '</strong>' + (partesDe(m).length ? '<span class="etiquetas"><span class="sel">' + esc(parteDoDia(d, id)) + '</span></span>' : '') + '<table class="feito-tab"><thead><tr><th>Repetições</th><th>Peso</th></tr></thead><tbody>' + cheias(lista).map(function(x){ return '<tr><td>' + esc(x.r) + '</td><td>' + esc(fmt(x.p)) + ' kg</td></tr>'; }).join('') + '</tbody><tfoot><tr><td colspan="2">Peso total = ' + esc(fmt(volume(lista))) + ' kg</td></tr></tfoot></table>' + (nota ? '<span class="feito"><em>' + esc(nota) + '</em></span>' : '') + '</div>' +
+        '<div class="nome"><strong data-ver="' + esc(mid) + '">' + esc(m.nome) + '</strong>' + (partesDe(m).length ? '<span class="etiquetas"><span class="sel">' + esc(parteDoDia(d, id)) + '</span></span>' : '') + '<table class="feito-tab"><thead><tr><th>Repetições</th><th>Peso</th></tr></thead><tbody>' + cheias(lista).map(function(x){ return '<tr><td>' + esc(x.r) + '</td><td>' + esc(fmt(x.p)) + ' kg</td></tr>'; }).join('') + '</tbody><tfoot><tr><td colspan="2">Peso total = ' + esc(fmt(volume(lista))) + ' kg</td></tr></tfoot></table>' + (nota ? '<span class="feito"><em>' + esc(nota) + '</em></span>' : '') + '</div>' +
         '<button type="button" data-editar="' + esc(id) + '">Editar</button></div></div>';
     }
     var u = ultimaVez(mid, k);
     var linhas = lista.map(function(x, i){ return linhaSerie(id, i, x, dica(id, i, lista)); }).join('');
     return '<div class="cartao" data-card="' + esc(id) + '">' +
       '<div class="cartao-topo">' + fotoHtml(m, 'mini') +
-        '<div class="nome"><strong data-abrir="' + esc(mid) + '">' + esc(m.nome) + '</strong>' +
+        '<div class="nome"><strong data-ver="' + esc(mid) + '">' + esc(m.nome) + '</strong>' +
         (partesDe(m).length > 1 ? '<span class="escolha-parte" aria-label="Grupo muscular trabalhado hoje">' + partesDe(m).map(function(p){ return '<button type="button" data-mudar-parte="' + esc(p) + '" data-maq-parte="' + esc(id) + '" aria-pressed="' + (parteDoDia(d, id) === p) + '">' + esc(p) + '</button>'; }).join('') + '</span>' : etiquetas(m)) + '<span>' + (u ? 'Última vez ' + esc(haDias(u.k, k)) + ': ' + esc(seriesTxt(u.s)) : 'Primeira vez nesta máquina') + '</span></div>' +
       '</div>' +
+      '<div class="serie cab" aria-hidden="true"><span></span><span>Repetições</span><span></span><span>Peso (kg)</span><span></span></div>' +
       '<div class="series">' + (linhas || '<p class="nota" style="margin:0">Ainda sem séries.</p>') + '</div>' +
       '<div class="cartao-fim">' +
         '<span class="vol">' + volTxt(lista) + '</span></div>' +
@@ -482,6 +546,12 @@ function desenharDia(){
   }
   $('treino').innerHTML = html || '<div class="vazio">Ainda não há registos ' + (numDe(k) > 1 ? 'neste treino' : dt === h ? 'hoje' : 'neste dia') + '.<br>Toca em “Adicionar” para começar.</div>';
   atualizarResumo();
+  var dd = dias[k];
+  $('btnConcluirTreino').classList.toggle('escondido', !(dd && dd.ordem.length && !dd.fim));
+  atualizarLuz();
+  var aCancelar = !!(novoTreino && novoTreino.key === k && !(dias[k] && dias[k].ordem.some(function(x){ return cheias(dias[k].s[x]).length; })));
+  $('btnCancelarTreino').classList.toggle('escondido', !aCancelar);
+  if(aCancelar) $('btnHoje').classList.add('escondido');
 }
 
 function desenharGrelha(){
@@ -568,7 +638,9 @@ function aplicarSerie(t){
   if(v !== null && (!isFinite(v) || v < 0)) v = null;
   if(v !== null && t.dataset.c === 'r') v = Math.round(v);
   if(l[i][t.dataset.c] === v) return;
+  var eraCheia = cheia(l[i]);
   l[i][t.dataset.c] = v;
+  if(!eraCheia && cheia(l[i])) iniciarDescanso(); // série acabada: começa o descanso
   var card = $('treino').querySelector('[data-card="' + id + '"]');
   if(card) card.querySelector('.vol').textContent = volTxt(l);
   gravarDia(diaAtual); atualizarResumo(); desenharGrelha(); desenharPartes(); desenharHist();
@@ -590,7 +662,7 @@ $('treino').addEventListener('keydown', function(e){
   if(t.dataset.c === 'r') focarSerie(id, i, 'p'); else focarSerie(id, i + 1, 'r');
 });
 $('treino').addEventListener('click', function(e){
-  var b = e.target.closest('button,[data-abrir]'); if(!b) return;
+  var b = e.target.closest('button,[data-ver]'); if(!b) return;
   var d = dias[diaAtual];
   if(b.dataset.serie){
     var l = d.s[b.dataset.serie] || (d.s[b.dataset.serie] = []), ult = l[l.length - 1];
@@ -603,7 +675,7 @@ $('treino').addEventListener('click', function(e){
     gravarDia(diaAtual); desenharPartes();
   } else if(b.dataset.proximo){
     var fechou = fecharMaquina(b.dataset.proximo);
-    gravarDia(diaAtual); desenhar();
+    pararDescanso(); gravarDia(diaAtual); desenhar();
     if(!fechou) avisar('Sem séries preenchidas, a máquina saiu do treino.');
     $('btnAdicionar').click();
   } else if(b.dataset.concluir){
@@ -623,11 +695,12 @@ $('treino').addEventListener('click', function(e){
     if(!ul || ul.r !== null || ul.p !== null) la.push({r:null, p:null}); // há sempre uma série vazia pronta a preencher
     gravarDia(diaAtual); desenhar();
   } else if(b.dataset.tirar){
+    pararDescanso();
     var id = b.dataset.tirar, guard = {s:d.s[id], n:(d.n || {})[id], g:(d.g || {})[id], m:(d.m || {})[id], pos:d.ordem.indexOf(id)};
     d.ordem.splice(guard.pos, 1); delete d.s[id]; if(d.n) delete d.n[id]; if(d.g) delete d.g[id]; if(d.m) delete d.m[id];
     gravarDia(diaAtual); desenhar();
     mostrarDesfazer(function(){ var dd = garantirDia(diaAtual); dd.ordem.splice(guard.pos, 0, id); dd.s[id] = guard.s; if(guard.n){ if(!dd.n) dd.n = {}; dd.n[id] = guard.n; } if(guard.g){ if(!dd.g) dd.g = {}; dd.g[id] = guard.g; } if(guard.m){ if(!dd.m) dd.m = {}; dd.m[id] = guard.m; } gravarDia(diaAtual); desenhar(); });
-  } else if(b.dataset.abrir) abrirMaquina(b.dataset.abrir);
+  } else if(b.dataset.ver) abrirMaquina(b.dataset.ver, true);
 });
 function fecharMaquina(id){ // tira as séries vazias e fecha o cartão; devolve false se não sobrou nenhuma série
   var d = dias[diaAtual]; if(!d || !d.s[id]) return false;
@@ -644,14 +717,19 @@ function fecharMaquina(id){ // tira as séries vazias e fecha o cartão; devolve
 function concluirTreino(){
   var d = dias[diaAtual]; if(!d) return;
   d.ordem.slice().forEach(function(id){ if(!(d.f || {})[id]) fecharMaquina(id); });
+  pararDescanso();
   if(!d.ordem.length){ gravarDia(diaAtual); desenhar(); avisar('Ainda não há séries preenchidas neste treino.'); return; }
   d.fim = new Date().toISOString();
   gravarDia(diaAtual); desenhar(); $('secTreino').scrollIntoView({behavior:'smooth'}); mostrarResumoFim();
 }
-function duracao(d){
-  if(!d || !d.ini || !d.fim) return '';
+function minutos(d){
+  if(!d || !d.ini || !d.fim) return 0;
   var min = Math.round((new Date(d.fim) - new Date(d.ini)) / 60000);
-  if(!isFinite(min) || min < 1 || min > 600) return '';
+  return isFinite(min) && min >= 1 && min <= 600 ? min : 0;
+}
+function kgMin(d){ var mn = minutos(d), v = 0; if(!mn) return 0; d.ordem.forEach(function(id){ v += volume(d.s[id] || []); }); return v / mn; }
+function duracao(d){
+  var min = minutos(d); if(!min) return '';
   return min < 60 ? min + ' min' : Math.floor(min / 60) + 'h' + d2(min % 60);
 }
 function totaisPartes(d){ // cada máquina conta para a parte do corpo trabalhada nesse dia
@@ -662,6 +740,40 @@ function totaisPartes(d){ // cada máquina conta para a parte do corpo trabalhad
   });
   return ordem.map(function(p){ return [p, t[p], rp[p]]; }).sort(function(a, b){ return b[1] - a[1]; });
 }
+/* ---------- mensalidade: custo por exercício e por kg ---------- */
+function addMeses(k, n){ var d = deChave(k), dia = d.getDate(), t = new Date(d.getFullYear(), d.getMonth() + n, 1); t.setDate(Math.min(dia, new Date(t.getFullYear(), t.getMonth() + 1, 0).getDate())); return chaveData(t); }
+function precoEm(data){ var ps = precos.filter(function(p){ return p.desde <= data; }).sort(function(a, b){ return a.desde < b.desde ? -1 : 1; }); return ps[ps.length - 1] || null; }
+function euro(v){ var c = v >= 1 ? 2 : v >= 0.01 ? 3 : 4; return v.toLocaleString('pt-PT', {minimumFractionDigits:c, maximumFractionDigits:c}) + ' €'; }
+function dataCurta(k){ var d = deChave(k); return d2(d.getDate()) + '/' + d2(d.getMonth() + 1) + '/' + d.getFullYear(); }
+function custoAte(k){ // mês da mensalidade a que o treino k pertence, contado até esse treino (inclusive)
+  var data = dataDe(k), p = precoEm(data); if(!p) return null;
+  var n = 0; while(addMeses(p.desde, n + 1) <= data && n < 2400) n++;
+  var ini = addMeses(p.desde, n), fim = addMeses(p.desde, n + 1), nEx = 0, kg = 0;
+  Object.keys(dias).forEach(function(x){
+    var dx = dataDe(x);
+    if(dx < ini || dx > data || (dx === data && numDe(x) > numDe(k))) return;
+    dias[x].ordem.forEach(function(id){ var c = cheias(dias[x].s[id]); if(c.length){ nEx++; kg += volume(c); } });
+  });
+  return {valor:p.valor, ini:ini, fim:somarDias(fim, -1), nEx:nEx, kg:kg};
+}
+function desenharMens(){
+  if(!$('mensDesde').value) $('mensDesde').value = hoje();
+  var ps = precos.slice().sort(function(a, b){ return a.desde < b.desde ? 1 : -1; });
+  $('mensLista').innerHTML = ps.length ? ps.map(function(p, i){ return '<li><span style="text-transform:none">' + esc(euro(Number(p.valor))) + ' por mês</span><span>desde ' + esc(dataCurta(p.desde)) + (i === 0 ? ' (atual)' : '') + ' <button type="button" class="perigo" data-apagar-preco="' + esc(p.desde) + '">Apagar</button></span></li>'; }).join('') : '';
+}
+$('btnMens').addEventListener('click', function(){
+  var v = parseFloat(String($('mensValor').value).replace(',', '.')), dsd = $('mensDesde').value;
+  if(!isFinite(v) || v <= 0){ $('mensErro').textContent = 'Escreve o valor que pagas por mês.'; return; }
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(dsd)){ $('mensErro').textContent = 'Escolhe o dia em que o mês começa.'; return; }
+  $('mensErro').textContent = '';
+  precos = precos.filter(function(p){ return p.desde !== dsd; }).concat([{desde:dsd, valor:Math.round(v * 100) / 100}]).sort(function(a, b){ return a.desde < b.desde ? -1 : 1; });
+  gravarCfg(); $('mensValor').value = ''; desenharMens(); avisar('Mensalidade gravada.');
+});
+$('mensLista').addEventListener('click', function(e){
+  var b = e.target.closest('[data-apagar-preco]'); if(!b) return;
+  precos = precos.filter(function(p){ return p.desde !== b.dataset.apagarPreco; }); gravarCfg(); desenharMens();
+});
+
 function mostrarResumoFim(){
   var d = dias[diaAtual]; if(!d) return;
   var nS = 0, vol = 0, nR = 0, partes = [];
@@ -670,6 +782,22 @@ function mostrarResumoFim(){
     '<p class="sub">' + esc(nomeDia(diaAtual).replace(/^./, function(c){ return c.toUpperCase(); }) + rotuloTreino(diaAtual)) + '</p>' +
     '<div class="fim-numeros"><div><b>' + d.ordem.length + '</b><span>' + (d.ordem.length === 1 ? 'exercício' : 'exercícios') + '</span></div>' + (duracao(d) ? '<div><b>' + duracao(d) + '</b><span>duração</span></div>' : '') + '<div><b>' + fmt(vol) + '</b><span>kg levantados</span></div>' +
       '<div><b>' + nR + '</b><span>repetições</span></div><div><b>' + (nR ? fmt(vol / nR) : '0') + '</b><span>kg por repetição, em média</span></div></div>' +
+    (function(){
+      var km = kgMin(d); if(!km) return '';
+      var outros = Object.keys(dias).filter(function(x){ return x !== diaAtual && kgMin(dias[x]); }).map(function(x){ return kgMin(dias[x]); });
+      var media = outros.length ? outros.reduce(function(a, b){ return a + b; }, 0) / outros.length : 0;
+      var dif = media ? Math.round((km / media - 1) * 100) : 0;
+      return '<div class="custo"><p class="sub" style="margin:0">Eficiência</p><div class="fim-numeros"><div><b>' + esc(fmt(km)) + '</b><span>kg por minuto</span></div>' +
+        (media ? '<div><b>' + esc(fmt(media)) + '</b><span>a tua média (' + outros.length + (outros.length === 1 ? ' treino' : ' treinos') + ')</span></div>' : '') + '</div>' +
+        '<p class="nota" style="margin:0">' + (media ? (dif > 0 ? 'Mais eficiente: ' + dif + '% acima da tua média.' : dif < 0 ? 'Menos eficiente: ' + (-dif) + '% abaixo da tua média.' : 'Igual à tua média.') : 'É o primeiro treino com duração: a comparação aparece a partir do próximo.') + ' Conta o peso levantado a dividir pelos minutos do treino.</p></div>';
+    })() +
+    (function(){
+      var c = custoAte(diaAtual);
+      if(!c) return '<p class="nota" style="margin:0 0 14px">Põe a mensalidade do ginásio no menu (roda dentada) para veres quanto te custa cada exercício e cada kg.</p>';
+      return '<div class="custo"><p class="sub" style="margin:0">Quanto te custa, com a mensalidade de ' + esc(euro(c.valor)) + '</p>' +
+        '<div class="fim-numeros"><div><b>' + (c.nEx ? esc(euro(c.valor / c.nEx)) : '—') + '</b><span>por exercício</span></div><div><b>' + (c.kg ? esc(euro(c.valor / c.kg)) : '—') + '</b><span>por kg movimentado</span></div></div>' +
+        '<p class="nota" style="margin:0">Mês de ' + esc(dataCurta(c.ini)) + ' a ' + esc(dataCurta(c.fim)) + ', até este treino: ' + c.nEx + (c.nEx === 1 ? ' exercício' : ' exercícios') + ' e ' + esc(fmt(c.kg)) + ' kg em todas as máquinas.</p></div>';
+    })() +
     '<p class="sub" style="margin-bottom:6px">Peso total por grupo muscular</p>' +
     '<ul class="hist-maq">' + totaisPartes(d).map(function(t){ return '<li><span style="white-space:normal;text-transform:none">' + esc(t[0]) + '</span><span style="color:var(--ink);font:600 1.05rem/1.2 var(--num)">' + fmt(t[1]) + ' kg<em style="color:var(--muted);font:400 .8rem/1.3 var(--corpo)">' + t[2] + ' rep. · média ' + (t[2] ? fmt(t[1] / t[2]) : '0') + ' kg</em></span></li>'; }).join('') + '</ul>' +
     '<div class="linha-botoes" style="margin-top:16px"><button type="button" class="principal" data-fechar>Fechar</button></div>');
@@ -729,20 +857,21 @@ function abrirNova(juntar){
   setTimeout(function(){ var i = $('novoNome'); if(i) i.focus(); }, 50);
 }
 
-function abrirMaquina(id){
+function abrirMaquina(id, soVer){ // soVer: aberta a partir do treino, só para consultar; editar é na secção Máquinas
   var m = maquinas[id]; if(!m) return;
   var h = historicoMaq(id);
-  abrirPainel('<div class="painel-topo"><h2 style="margin:0">' + esc(m.nome) + '</h2></div>' + '<input type="hidden" id="painelMaq" value="' + esc(id) + '">' +
+  abrirPainel('<div class="painel-topo"><h2 style="margin:0">' + esc(m.nome) + '</h2></div>' + (soVer ? '' : '<input type="hidden" id="painelMaq" value="' + esc(id) + '">') +
     (m.foto ? fotoHtml(m, 'foto-grande') : '') +
-    '<div class="linha-botoes"><button type="button" data-foto="' + esc(id) + '">' + (m.foto ? 'Mudar foto' : 'Adicionar foto') + '</button>' +
+    (soVer ? etiquetas(m) : '<div class="linha-botoes"><button type="button" data-foto="' + esc(id) + '">' + (m.foto ? 'Mudar foto' : 'Adicionar foto') + '</button>' +
       (m.foto ? '<button type="button" data-sem-foto="' + esc(id) + '">Remover foto</button>' : '') + '</div>' +
     '<div class="campo"><label for="editNome">Nome</label><input type="text" id="editNome" maxlength="60" value="' + esc(m.nome) + '" data-maq-nome="' + esc(id) + '"></div>' +
-    '<div class="campo"><label>Grupos musculares que trabalha (podes escolher vários)</label>' + chipsPartes(partesDe(m)) + '</div>' +
+    '<div class="campo"><label>Grupos musculares que trabalha (podes escolher vários)</label>' + chipsPartes(partesDe(m)) + '</div>') +
     '<h2 style="margin-top:14px">Evolução</h2>' +
     (h.length ? opcoesGraf('maq') : '') +
     (h.length ? '<ul class="hist-maq">' + h.map(function(x){ return '<li><span>' + esc(nomeDia(x.k, true)) + ' ' + String(deChave(x.k).getFullYear()).slice(2) + esc(rotuloTreino(x.k)) + '</span><span>' + esc(seriesTxt(x.s)) + (x.n ? '<em>' + esc(x.n) + '</em>' : '') + '</span></li>'; }).join('') + '</ul>'
               : '<p class="nota">Ainda não usaste esta máquina.</p>') +
-    '<div class="linha-botoes" style="margin-top:18px"><button type="button" class="principal" data-gravar="' + esc(id) + '">Gravar máquina</button><button type="button" class="perigo" data-pedir-apagar="' + esc(id) + '">Apagar máquina</button></div><div id="zonaApagar"></div>');
+    (soVer ? '<p class="nota" style="margin-top:14px">Para mudar o nome, a foto ou os grupos musculares, vai à secção Máquinas.</p><div class="linha-botoes" style="margin-top:10px"><button type="button" class="principal" data-fechar>Fechar</button></div>'
+           : '<div class="linha-botoes" style="margin-top:18px"><button type="button" class="principal" data-gravar="' + esc(id) + '">Gravar máquina</button><button type="button" class="perigo" data-pedir-apagar="' + esc(id) + '">Apagar máquina</button></div><div id="zonaApagar"></div>'));
   if(h.length){ graf = {tipo:'maq', alvo:id, met:graf.tipo === 'maq' ? graf.met : 'max', per:graf.per}; desenharGraf(); }
 }
 
@@ -898,6 +1027,7 @@ $('painel').addEventListener('click', function(e){
       tira.forEach(function(x){ d.ordem.splice(d.ordem.indexOf(x), 1); delete d.s[x]; if(d.n) delete d.n[x]; if(d.g) delete d.g[x]; if(d.m) delete d.m[x]; if(d.f) delete d.f[x]; });
       gravarDia(k);
     });
+    if(planos.some(function(p){ return p.itens.some(function(it){ return it.m === idX; }); })){ planos.forEach(function(p){ p.itens = p.itens.filter(function(it){ return it.m !== idX; }); }); gravarCfg(); }
     delete maquinas[idX]; gravarMaq(idX); fecharPainel(); desenhar(); avisar('Máquina apagada.');
   }
 });
@@ -1031,7 +1161,7 @@ $('ficheiroFoto').addEventListener('change', function(){
 });
 
 /* ---------- cópias ---------- */
-function textoCopia(){ return JSON.stringify({tipo:'registo-ginasio', versao:1, criado:new Date().toISOString(), maquinas:maquinas, dias:dias, grupos:grupos}); }
+function textoCopia(){ return JSON.stringify({tipo:'registo-ginasio', versao:1, criado:new Date().toISOString(), maquinas:maquinas, dias:dias, grupos:grupos, precos:precos, planos:planos}); }
 function avisarCopia(t, erro){ var a = $('avisoCopia'); a.textContent = t; a.className = 'nota' + (erro ? ' erro' : ''); }
 $('btnCopia').addEventListener('click', function(){
   var nome = 'registo-ginasio-copia-' + hoje().replace(/-/g, '') + '.json';
@@ -1049,6 +1179,8 @@ $('ficheiroCopia').addEventListener('change', function(){
     var c = null; try{ c = JSON.parse(t); }catch(e){}
     if(!c || c.tipo !== 'registo-ginasio' || typeof c.maquinas !== 'object' || typeof c.dias !== 'object'){ avisarCopia('Esse ficheiro não é uma cópia feita por esta app.', true); return; }
     var nm = 0, nd = 0;
+    if(Array.isArray(c.planos)){ var mpl = false; limparPlanos(c.planos).forEach(function(p){ if(!planos.some(function(x){ return x.id === p.id; })){ planos.push(p); mpl = true; } }); if(mpl) gravarCfg(); }
+    if(Array.isArray(c.precos)){ var mp = false; c.precos.forEach(function(p){ if(p && /^\d{4}-\d{2}-\d{2}$/.test(p.desde) && isFinite(p.valor) && !precos.some(function(x){ return x.desde === p.desde; })){ precos.push({desde:p.desde, valor:Number(p.valor)}); mp = true; } }); if(mp){ precos.sort(function(a, b){ return a.desde < b.desde ? -1 : 1; }); gravarCfg(); } }
     if(Array.isArray(c.grupos)){ var lg = listaGrupos().slice(), mudouG = false; c.grupos.forEach(function(p){ if(typeof p === 'string' && p.trim() && lg.indexOf(p) < 0){ lg.push(p); mudouG = true; } }); if(mudouG){ grupos = lg; gravarCfg(); } }
     Object.keys(c.maquinas).forEach(function(id){ var m = c.maquinas[id]; if(m && typeof m.nome === 'string' && !maquinas[id]){ maquinas[id] = {nome:m.nome, foto:typeof m.foto === 'string' ? m.foto : '', partes:Array.isArray(m.partes) ? m.partes.filter(function(p){ return typeof p === 'string'; }) : [], criada:m.criada || ''}; gravarMaq(id); nm++; } });
     Object.keys(c.dias).forEach(function(k){
@@ -1064,25 +1196,124 @@ $('ficheiroCopia').addEventListener('change', function(){
 });
 
 /* ---------- novo treino (vários por dia) ---------- */
+function planoSugerido(){ // o plano a seguir ao último que fizeste
+  if(!planos.length) return '';
+  var ks = Object.keys(dias).sort().reverse(), ult = '';
+  for(var i = 0; i < ks.length; i++){ var pl = dias[ks[i]].plano; if(pl && planos.some(function(p){ return p.id === pl; })){ ult = pl; break; } }
+  if(!ult) return planos[0].id;
+  var j = planos.findIndex(function(p){ return p.id === ult; });
+  return planos[(j + 1) % planos.length].id;
+}
 $('btnNovoTreino').addEventListener('click', function(){
+  var sugestao = planoSugerido();
   abrirPainel('<div class="painel-topo"><h2 style="margin:0">Novo treino</h2></div>' +
     '<div class="campo"><label for="dataTreino">Data</label><input type="date" id="dataTreino" value="' + hoje() + '" max="' + hoje() + '"></div>' +
     '<p class="nota" id="notaTreino"></p>' +
+    (planos.length ? '<div class="campo"><label>Plano de treino</label><div class="chips" id="escolhaPlano"><button type="button" data-plano="" aria-pressed="' + (!sugestao) + '">Sem plano</button>' +
+      planos.map(function(p){ return '<button type="button" data-plano="' + esc(p.id) + '" aria-pressed="' + (sugestao === p.id) + '">' + esc(p.nome) + (sugestao === p.id ? '<span class="sugerido">· sugerido</span>' : '') + '</button>'; }).join('') + '</div></div>' : '') +
     '<div class="linha-botoes" style="margin-top:14px"><button type="button" class="principal" id="btnCriarTreino">Criar treino</button><button type="button" class="perigo" data-fechar>Cancelar</button></div>');
   var atual = function(){
     var v = $('dataTreino').value, n = v ? treinosDe(v).length : 0;
     $('notaTreino').textContent = n ? 'Já há ' + n + (n === 1 ? ' treino' : ' treinos') + ' nesta data. Este vai ser o Treino ' + (proximoNum(v)) + '.' : '';
   };
   $('dataTreino').addEventListener('change', atual); atual();
+  if($('escolhaPlano')) $('escolhaPlano').addEventListener('click', function(e){ var b = e.target.closest('[data-plano]'); if(!b) return; Array.prototype.forEach.call(this.children, function(c){ c.setAttribute('aria-pressed', String(c === b)); }); });
   $('btnCriarTreino').addEventListener('click', function(){
     var v = $('dataTreino').value;
     if(!/^\d{4}-\d{2}-\d{2}$/.test(v)){ $('notaTreino').textContent = 'Escolhe uma data.'; return; }
     if(v > hoje()) v = hoje();
+    var anterior = diaAtual;
     diaAtual = chaveTreino(v, proximoNum(v));
-    fecharPainel(); desenharDia(); abrirTreino();
+    novoTreino = {key:diaAtual, anterior:anterior};
+    var escolhido = $('escolhaPlano') ? $('escolhaPlano').querySelector('[aria-pressed="true"]') : null;
+    var plano = escolhido && escolhido.dataset.plano ? planos.filter(function(p){ return p.id === escolhido.dataset.plano; })[0] : null;
+    if(plano){
+      var dn = garantirDia(diaAtual); dn.m = dn.m || {}; dn.g = dn.g || {}; dn.plano = plano.id;
+      plano.itens.forEach(function(it, i){
+        if(!maquinas[it.m]) return;
+        var key = 'e' + Date.now().toString(36) + i + Math.random().toString(36).slice(2, 5);
+        dn.ordem.push(key); dn.m[key] = it.m; dn.s[key] = [{r:null, p:null}];
+        var ps = partesDe(maquinas[it.m]); if(it.g && ps.indexOf(it.g) >= 0) dn.g[key] = it.g;
+      });
+      if(dn.ordem.length){ if(dataDe(diaAtual) === hoje()) dn.ini = new Date().toISOString(); gravarDia(diaAtual); }
+    }
+    fecharPainel(); desenhar(); abrirTreino();
     $('secTreino').scrollIntoView({behavior:'smooth', block:'start'});
   });
 });
+$('btnConcluirTreino').addEventListener('click', concluirTreino);
+var novoTreino = null; // treino acabado de criar, ainda vazio: pode ser cancelado
+$('btnCancelarTreino').addEventListener('click', function(){
+  if(!novoTreino) return;
+  if(dias[novoTreino.key]){ dias[novoTreino.key].ordem = []; gravarDia(novoTreino.key); }
+  diaAtual = novoTreino.anterior; novoTreino = null; desenhar();
+  desenharDia();
+  $('secTreino').classList.add('recolhido'); $('treinoTopo').setAttribute('aria-expanded', 'false');
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+/* ---------- ecrã sempre aceso enquanto houver um exercício aberto ---------- */
+var luz = null;
+function exercicioAberto(){
+  var d = dias[diaAtual];
+  return !!(d && !d.fim && d.ordem.some(function(x){ return !(d.f || {})[x]; }));
+}
+/* ---------- descanso entre séries: 1,5 minuto e campainha ---------- */
+var DESCANSO = 90, descansoFim = 0, descansoT = null, audio = null;
+function prepararSom(){ // o iPhone só deixa tocar som depois de um toque na app
+  try{ if(!audio){ var AC = window.AudioContext || window.webkitAudioContext; if(AC) audio = new AC(); } if(audio && audio.state === 'suspended') audio.resume(); }catch(e){}
+}
+document.addEventListener('pointerdown', prepararSom, true);
+function campainha(){
+  try{
+    if(audio){
+      var t0 = audio.currentTime;
+      [0, 0.45].forEach(function(atraso){ // duas badaladas
+        [[880, .5], [1760, .22], [2640, .12]].forEach(function(f){
+          var o = audio.createOscillator(), g = audio.createGain();
+          o.type = 'sine'; o.frequency.value = f[0];
+          g.gain.setValueAtTime(0, t0 + atraso); g.gain.linearRampToValueAtTime(f[1], t0 + atraso + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + atraso + 1.6);
+          o.connect(g); g.connect(audio.destination); o.start(t0 + atraso); o.stop(t0 + atraso + 1.7);
+        });
+      });
+    }
+  }catch(e){}
+  try{ if(navigator.vibrate) navigator.vibrate([300, 120, 300]); }catch(e){}
+}
+function iniciarDescanso(){
+  prepararSom();
+  descansoFim = Date.now() + DESCANSO * 1000;
+  var el = $('descanso'); el.classList.remove('escondido', 'fim'); $('descansoRot').textContent = 'Descanso';
+  clearInterval(descansoT); descansoT = setInterval(tiqueDescanso, 250); tiqueDescanso();
+}
+function tiqueDescanso(){
+  var falta = Math.max(0, Math.ceil((descansoFim - Date.now()) / 1000));
+  $('descansoTempo').textContent = Math.floor(falta / 60) + ':' + d2(falta % 60);
+  $('descansoArco').setAttribute('stroke-dashoffset', String(119.4 * (1 - falta / DESCANSO)));
+  if(falta === 0){
+    clearInterval(descansoT); descansoT = null;
+    $('descanso').classList.add('fim'); $('descansoRot').textContent = 'Acabou o descanso'; $('descansoTempo').textContent = 'Vamos!';
+    campainha();
+  }
+}
+function pararDescanso(){ clearInterval(descansoT); descansoT = null; descansoFim = 0; $('descanso').classList.add('escondido'); }
+$('descanso').addEventListener('click', pararDescanso);
+document.addEventListener('visibilitychange', function(){ if(!document.hidden && descansoT) tiqueDescanso(); });
+
+function atualizarLuz(){
+  if(!exercicioAberto()) pararDescanso();
+  var quer = exercicioAberto() && !document.hidden;
+  if(quer && !luz && navigator.wakeLock){
+    luz = 'a pedir';
+    navigator.wakeLock.request('screen').then(function(l){
+      luz = l; l.addEventListener('release', function(){ if(luz === l) luz = null; });
+      if(!exercicioAberto()) atualizarLuz();
+    }).catch(function(){ luz = null; });
+  } else if(!quer && luz && luz !== 'a pedir'){
+    var l = luz; luz = null; l.release().catch(function(){});
+  }
+}
+// o sistema solta o bloqueio quando a app vai para segundo plano: volta a pedir ao regressar
+document.addEventListener('visibilitychange', atualizarLuz);
 function proximoNum(data){ var ts = treinosDe(data); return ts.length ? Math.max.apply(null, ts.map(numDe)) + 1 : 1; }
 $('treinosDia').addEventListener('click', function(e){ var b = e.target.closest('[data-treino]'); if(b){ diaAtual = b.dataset.treino; desenharDia(); abrirTreino(); } });
 
@@ -1092,8 +1323,83 @@ function alternarTreino(){ var rec = $('secTreino').classList.toggle('recolhido'
 $('treinoTopo').addEventListener('click', alternarTreino);
 $('treinoTopo').addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); alternarTreino(); } });
 
+/* ---------- letra maior (óculos) ---------- */
+function aplicarLetra(on){
+  document.documentElement.classList.toggle('grande', on);
+  $('btnLetra').setAttribute('aria-pressed', String(on));
+  $('txtLetra').textContent = on ? 'Tamanho normal' : 'Aumentar 15%';
+}
+try{ aplicarLetra(localStorage.getItem(CHAVE + '-letra') === '1'); }catch(e){ aplicarLetra(false); }
+$('btnLetra').addEventListener('click', function(){
+  var on = !document.documentElement.classList.contains('grande');
+  aplicarLetra(on);
+  try{ localStorage.setItem(CHAVE + '-letra', on ? '1' : '0'); }catch(e){}
+});
+
 /* ---------- menu (roda dentada) ---------- */
-function abrirMenu(){ desenharHist(); $('menuFundo').classList.remove('escondido'); document.body.style.overflow = 'hidden'; $('menuPainel').scrollTop = 0; }
+/* ---------- planos de treino ---------- */
+function limparPlanos(lista){
+  return (Array.isArray(lista) ? lista : []).filter(function(p){ return p && typeof p.id === 'string' && typeof p.nome === 'string'; }).map(function(p){
+    return {id:p.id, nome:p.nome, itens:(Array.isArray(p.itens) ? p.itens : []).filter(function(it){ return it && typeof it.m === 'string'; }).map(function(it){ return {m:it.m, g:typeof it.g === 'string' ? it.g : ''}; })};
+  });
+}
+function desenharPlanos(){
+  $('planosLista').innerHTML = planos.length ? planos.map(function(p){
+    var n = p.itens.filter(function(it){ return maquinas[it.m]; }).length;
+    return '<li><button type="button" data-editar-plano="' + esc(p.id) + '"><span class="d" style="text-transform:none">' + esc(p.nome) + '</span><span class="r">' + n + (n === 1 ? ' máquina' : ' máquinas') + ' ›</span></button></li>';
+  }).join('') : '<li class="vazio">Ainda não tens planos.</li>';
+}
+var planoEdit = null;
+function abrirPlano(id){
+  var p = planos.filter(function(x){ return x.id === id; })[0];
+  planoEdit = p ? JSON.parse(JSON.stringify(p)) : {id:'p' + Date.now().toString(36), nome:'', itens:[], novo:true};
+  desenharEditorPlano();
+}
+function desenharEditorPlano(){
+  var pe = planoEdit, ids = Object.keys(maquinas).sort(function(a, b){ return maquinas[a].nome.localeCompare(maquinas[b].nome, 'pt'); });
+  abrirPainel('<div class="painel-topo"><h2 style="margin:0">' + (pe.novo ? 'Novo plano' : 'Editar plano') + '</h2></div>' +
+    '<div class="campo"><label for="planoNome">Nome do plano</label><input type="text" id="planoNome" maxlength="40" autocomplete="off" placeholder="Por exemplo: Treino A" value="' + esc(pe.nome) + '"></div>' +
+    '<p class="sub" style="margin:10px 0 0">Máquinas, pela ordem em que as fazes</p>' +
+    (pe.itens.length ? '<ul class="plano-itens">' + pe.itens.map(function(it, i){
+      var m = maquinas[it.m]; if(!m) return '';
+      var ps = partesDe(m);
+      return '<li><strong style="font-weight:600">' + (i + 1) + '. ' + esc(m.nome) + '</strong><span class="acoes"><button type="button" data-sobe="' + i + '" aria-label="Subir"' + (i === 0 ? ' disabled' : '') + '>↑</button><button type="button" data-desce="' + i + '" aria-label="Descer"' + (i === pe.itens.length - 1 ? ' disabled' : '') + '>↓</button><button type="button" class="perigo" data-tira="' + i + '" aria-label="Tirar do plano">✕</button></span>' +
+        (ps.length > 1 ? '<select data-grupo-item="' + i + '" aria-label="Grupo muscular">' + ps.map(function(g){ return '<option value="' + esc(g) + '"' + ((it.g || ps[0]) === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select>' : '') + '</li>';
+    }).join('') + '</ul>' : '<p class="nota">Ainda sem máquinas.</p>') +
+    (ids.length ? '<div class="plano-junta"><select id="planoMaq" aria-label="Máquina a juntar">' + ids.map(function(id){ return '<option value="' + esc(id) + '">' + esc(maquinas[id].nome) + '</option>'; }).join('') + '</select><button type="button" id="btnJuntaPlano">Juntar</button></div>'
+                : '<p class="nota">Cria primeiro as máquinas na secção Máquinas.</p>') +
+    '<p class="nota erro" id="planoErro"></p>' +
+    '<div class="linha-botoes" style="margin-top:14px"><button type="button" class="principal" id="btnGravarPlano">Gravar plano</button>' + (pe.novo ? '' : '<button type="button" class="perigo" id="btnApagarPlano">Apagar plano</button>') + '<button type="button" data-fechar>Cancelar</button></div>');
+  $('planoNome').addEventListener('input', function(){ planoEdit.nome = this.value; });
+  var p = $('painel');
+  Array.prototype.forEach.call(p.querySelectorAll('[data-grupo-item]'), function(sel){ sel.addEventListener('change', function(){ planoEdit.itens[+this.dataset.grupoItem].g = this.value; }); });
+  Array.prototype.forEach.call(p.querySelectorAll('[data-sobe],[data-desce],[data-tira]'), function(b){ b.addEventListener('click', function(){
+    var it = planoEdit.itens, i;
+    if(this.dataset.sobe != null){ i = +this.dataset.sobe; it.splice(i - 1, 0, it.splice(i, 1)[0]); }
+    else if(this.dataset.desce != null){ i = +this.dataset.desce; it.splice(i + 1, 0, it.splice(i, 1)[0]); }
+    else it.splice(+this.dataset.tira, 1);
+    desenharEditorPlano();
+  }); });
+  if($('btnJuntaPlano')) $('btnJuntaPlano').addEventListener('click', function(){ var id = $('planoMaq').value; planoEdit.itens.push({m:id, g:partesDe(maquinas[id])[0] || ''}); desenharEditorPlano(); });
+  $('btnGravarPlano').addEventListener('click', function(){
+    var nome = planoEdit.nome.trim();
+    if(!nome){ $('planoErro').textContent = 'Dá um nome ao plano.'; $('planoNome').focus(); return; }
+    if(!planoEdit.itens.length){ $('planoErro').textContent = 'Junta pelo menos uma máquina.'; return; }
+    var guardar = {id:planoEdit.id, nome:nome, itens:planoEdit.itens.map(function(it){ return {m:it.m, g:it.g || ''}; })};
+    var i = planos.findIndex(function(x){ return x.id === guardar.id; });
+    if(i >= 0) planos[i] = guardar; else planos.push(guardar);
+    gravarCfg(); fecharPainel(); desenharPlanos(); avisar('Plano gravado.');
+  });
+  if($('btnApagarPlano')) $('btnApagarPlano').addEventListener('click', function(){
+    $('planoErro').innerHTML = '';
+    this.parentNode.innerHTML = '<p style="margin:0 0 8px;width:100%">Apagar o plano “' + esc(planoEdit.nome) + '”? Os treinos já feitos ficam.</p><button type="button" class="perigo" id="btnSimPlano">Sim, apagar</button><button type="button" data-fechar>Cancelar</button>';
+    $('btnSimPlano').addEventListener('click', function(){ planos = planos.filter(function(x){ return x.id !== planoEdit.id; }); gravarCfg(); fecharPainel(); desenharPlanos(); avisar('Plano apagado.'); });
+  });
+}
+$('btnNovoPlano').addEventListener('click', function(){ abrirPlano(''); });
+$('planosLista').addEventListener('click', function(e){ var b = e.target.closest('[data-editar-plano]'); if(b) abrirPlano(b.dataset.editarPlano); });
+
+function abrirMenu(){ desenharHist(); desenharMens(); desenharPlanos(); $('menuFundo').classList.remove('escondido'); document.body.style.overflow = 'hidden'; $('menuPainel').scrollTop = 0; }
 function fecharMenu(){ $('menuFundo').classList.add('escondido'); if($('painelFundo').classList.contains('escondido')) document.body.style.overflow = ''; }
 $('btnMenu').addEventListener('click', abrirMenu);
 $('btnFecharMenu').addEventListener('click', fecharMenu);
@@ -1115,7 +1421,7 @@ function apagarTudo(){
     var col = db.collection(base);
     idsM.forEach(function(id){ col.doc('maq-' + id).delete().catch(function(){}); });
     idsD.forEach(function(k){ col.doc('dia-' + k).delete().catch(function(){}); });
-    col.doc('cfg').set({grupos:PARTES}).catch(function(){});
+    col.doc('cfg').set({grupos:PARTES, precos:precos}).catch(function(){});
   } else {
     gravarLocal();
     try{ localStorage.removeItem(CHAVE); }catch(e){}
@@ -1135,9 +1441,29 @@ async function usarLocal(){
   var g = idb ? await idbLer() : null;
   if(!g && antigo){ g = antigo; if(idb){ maquinas = g.maquinas || {}; dias = g.dias || {}; gravarLocal(); try{ localStorage.removeItem(CHAVE); }catch(e){} } }
   g = g || {};
-  maquinas = g.maquinas || {}; dias = g.dias || {}; grupos = Array.isArray(g.grupos) ? g.grupos : null;
+  maquinas = g.maquinas || {}; dias = g.dias || {}; grupos = Array.isArray(g.grupos) ? g.grupos : null; precos = Array.isArray(g.precos) ? g.precos : []; planos = Array.isArray(g.planos) ? g.planos : [];
   try{ if(navigator.storage && navigator.storage.persist) navigator.storage.persist(); }catch(e){}
   desenhar();
+}
+
+/* botão retroceder do Android: fecha o que estiver aberto e, no ecrã principal, pede para confirmar a saída */
+function guardaRetroceder(){
+  var armado = false, aSair = false;
+  function armar(){ if(armado || aSair) return; try{ history.pushState({ginasio:1}, ''); armado = true; }catch(e){} }
+  // o Chrome só respeita esta entrada se for criada depois de um toque
+  ['pointerdown', 'keydown'].forEach(function(ev){ document.addEventListener(ev, function(e){ if(e.target && e.target.closest && e.target.closest('#sairFundo')) return; armar(); }, true); });
+  window.addEventListener('popstate', function(){
+    if(aSair) return;
+    armado = false;
+    if(!$('sairFundo').classList.contains('escondido')){ $('sairFundo').classList.add('escondido'); return; }
+    if(!$('grupoFundo').classList.contains('escondido')) fecharMenuGrupo();
+    else if(!$('painelFundo').classList.contains('escondido')) fecharPainel();
+    else if(!$('menuFundo').classList.contains('escondido')) fecharMenu();
+    else { $('sairFundo').classList.remove('escondido'); try{ $('btnFicar').focus(); }catch(e){} }
+  });
+  $('btnFicar').addEventListener('click', function(){ $('sairFundo').classList.add('escondido'); armar(); });
+  $('btnSair').addEventListener('click', function(){ aSair = true; $('sairFundo').classList.add('escondido'); history.back(); setTimeout(function(){ try{ window.close(); }catch(e){} }, 300); });
+  $('sairFundo').addEventListener('click', function(e){ if(e.target === this){ this.classList.add('escondido'); armar(); } });
 }
 
 function instalavel(){
@@ -1179,7 +1505,7 @@ $('versaoTxt').textContent = 'Versão V' + VERSAO;
 desenhar();
 (async function iniciar(){
   var usa = window.claude && typeof window.claude.use === 'function';
-  if(!usa){ $('btnCopia').classList.remove('escondido'); instalavel(); verificarVersao(); usarLocal(); return; }
+  if(!usa){ $('btnCopia').classList.remove('escondido'); guardaRetroceder(); instalavel(); verificarVersao(); usarLocal(); return; }
   $('btnCopiarTexto').classList.remove('escondido'); // só faz falta dentro do Claude
   var user = null, uid = null;
   try{
@@ -1192,16 +1518,16 @@ desenhar();
   base = 'data/users/' + uid;
   var relogio = setTimeout(function(){ if(modo === 'espera') usarLocal(); }, 10000);
   db.collection(base).onSnapshot(function(snap){
-    var nm = {}, nd = {}, ng = null;
+    var nm = {}, nd = {}, ng = null, np = [], npl = [];
     snap.docs.forEach(function(doc){
       var c = doc.data() || {};
-      if(doc.id === 'cfg'){ ng = Array.isArray(c.grupos) ? c.grupos.map(String) : null; return; }
+      if(doc.id === 'cfg'){ npl = limparPlanos(c.planos); ng = Array.isArray(c.grupos) ? c.grupos.map(String) : null; np = Array.isArray(c.precos) ? c.precos.filter(function(p){ return p && /^\d{4}-\d{2}-\d{2}$/.test(p.desde) && isFinite(p.valor); }).map(function(p){ return {desde:p.desde, valor:Number(p.valor)}; }) : []; return; }
       if(doc.id.indexOf('maq-') === 0) nm[doc.id.slice(4)] = {nome:String(c.nome || ''), foto:String(c.foto || ''), partes:Array.isArray(c.partes) ? c.partes.map(String) : [], criada:c.criada || ''};
-      else if(doc.id.indexOf('dia-') === 0 && Array.isArray(c.ordem)) nd[doc.id.slice(4)] = JSON.parse(JSON.stringify({ordem:c.ordem, m:c.m || {}, s:c.s || {}, n:c.n || {}, f:c.f || {}, g:c.g || {}, ini:c.ini || '', fim:c.fim || ''}));
+      else if(doc.id.indexOf('dia-') === 0 && Array.isArray(c.ordem)) nd[doc.id.slice(4)] = JSON.parse(JSON.stringify({ordem:c.ordem, m:c.m || {}, s:c.s || {}, n:c.n || {}, f:c.f || {}, plano:c.plano || '', g:c.g || {}, ini:c.ini || '', fim:c.fim || ''}));
     });
-    var igual = JSON.stringify(nm) === JSON.stringify(maquinas) && JSON.stringify(nd) === JSON.stringify(dias) && JSON.stringify(ng) === JSON.stringify(grupos);
+    var igual = JSON.stringify(nm) === JSON.stringify(maquinas) && JSON.stringify(nd) === JSON.stringify(dias) && JSON.stringify(ng) === JSON.stringify(grupos) && JSON.stringify(np) === JSON.stringify(precos) && JSON.stringify(npl) === JSON.stringify(planos);
     clearTimeout(relogio);
-    maquinas = nm; dias = nd; grupos = ng;
+    maquinas = nm; dias = nd; grupos = ng; precos = np; planos = npl;
     if(modo !== 'db'){ modo = 'db'; desenhar(); }
     else if(!igual && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('#treino'))) desenhar();
   }, function(){
