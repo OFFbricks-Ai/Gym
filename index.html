@@ -342,7 +342,7 @@ html.grande body{zoom:1.15}
 
 <script>
 {
-var VERSAO = '3.18';
+var VERSAO = '3.19';
 var CHAVE = 'registo-ginasio';
 var $ = function(id){ return document.getElementById(id); };
 var maquinas = {};   // id -> {nome, foto, criada}
@@ -1478,6 +1478,11 @@ function instalavel(){
   }catch(e){}
 }
 
+function maisNova(a, b){ // compara versões número a número: 3.18 é mais nova do que 3.8
+  var pa = String(a).split('.').map(Number), pb = String(b).split('.').map(Number);
+  for(var i = 0; i < Math.max(pa.length, pb.length); i++){ var x = pa[i] || 0, y = pb[i] || 0; if(x !== y) return x > y; }
+  return false;
+}
 function verificarVersao(){
   var ultima = 0;
   function ver(){
@@ -1485,7 +1490,7 @@ function verificarVersao(){
     ultima = Date.now();
     fetch(location.href.split('#')[0].split('?')[0], {cache:'no-store'}).then(function(r){ return r.ok ? r.text() : ''; }).then(function(t){
       var m = /var VERSAO = '([0-9.]+)'/.exec(t);
-      if(!m || m[1] === VERSAO) return;
+      if(!m || !maisNova(m[1], VERSAO)) return; // só avisa se a do GitHub for mesmo mais recente
       $('versaoNum').textContent = 'V' + m[1];
       $('versaoNova').classList.remove('escondido');
     }).catch(function(){ ultima = 0; });

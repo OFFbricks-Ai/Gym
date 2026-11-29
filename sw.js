@@ -1,6 +1,6 @@
 // Registo do ginásio — funciona sem rede.
 // A página vem sempre primeiro da rede (para apanhar versões novas) e, sem rede, da cópia guardada.
-const CACHE = 'registo-ginasio-v3';
+const CACHE = 'registo-ginasio-v4';
 const BASE = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
@@ -16,19 +16,23 @@ self.addEventListener('activate', e => {
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
+  // a verificação de versão pede sempre a página à rede: não passa pela cópia guardada
+  if (req.cache === 'no-store') return;
   const url = new URL(req.url);
+  const escopo = new URL(self.registration.scope);
+  const ePagina = req.mode === 'navigate' ||
+    (url.origin === escopo.origin && (url.pathname === escopo.pathname || url.pathname === escopo.pathname + 'index.html'));
 
-  // página: rede primeiro, cópia guardada sem rede
-  if (req.mode === 'navigate') {
+  // página: rede primeiro (e atualiza a cópia), cópia guardada sem rede
+  if (ePagina) {
     e.respondWith(fetch(req).then(r => {
-      const copia = r.clone();
-      caches.open(CACHE).then(c => c.put('index.html', copia));
+      if (r.ok) { const a = r.clone(), b = r.clone(); caches.open(CACHE).then(c => { c.put('index.html', a); c.put('./', b); }); }
       return r;
-    }).catch(() => caches.match('index.html')));
+    }).catch(() => caches.match('index.html').then(g => g || caches.match('./'))));
     return;
   }
 
-  // ficheiros da app e letras do Google: cópia guardada primeiro
+  // ícones, manifesto e letras do Google: cópia guardada primeiro
   const daApp = url.origin === location.origin;
   const letras = url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com';
   if (daApp || letras) {
