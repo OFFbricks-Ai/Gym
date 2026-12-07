@@ -178,6 +178,12 @@ button.concluir{border-color:var(--hot);color:var(--hot);font-weight:600}
 .etiquetas span.sel{background:var(--accent);color:var(--surface) !important}
 .chips.grupos button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #grupoFundo{z-index:25}
+.sub-maq{display:block;color:var(--muted);font-size:.82rem;line-height:1.3}
+.ex-linha{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
+.ex-linha:first-child{border-top:0}
+.ex-linha select{grid-column:1 / 2;font:500 15px/1.2 var(--corpo);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;min-height:40px;width:100%}
+.ex-linha .perigo{grid-row:1 / 3;grid-column:2;align-self:center}
+.hist-maq li em.ex{color:var(--muted)}
 .descanso{position:fixed;z-index:15;top:calc(10px + env(safe-area-inset-top,0px));left:10px;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border-radius:999px;background:var(--accent);border-color:var(--accent);color:var(--surface);box-shadow:0 4px 14px rgba(0,0,0,.25);min-height:56px}
 .descanso span{display:grid;line-height:1.1;text-align:left}
 .descanso small{font-size:.75rem;opacity:.9}
@@ -202,7 +208,11 @@ button.concluir{border-color:var(--hot);color:var(--hot);font-weight:600}
 .custo .fim-numeros{margin:6px 0 4px}
 .custo .fim-numeros div{background:var(--surface)}
 #sairFundo{z-index:30}
-html.grande body{zoom:1.15}
+html.grande body{zoom:1.3}
+html.grande .painel{max-height:calc(92vh / 1.3)}
+html.grande .serie{grid-template-columns:1.3em minmax(0,1fr) .8em minmax(0,1.35fr) 38px;gap:4px}
+html.grande .serie input{padding:8px 4px}
+html.grande .serie .icone{width:38px;min-height:38px}
 .serie input{padding:10px 12px;text-align:center}
 .serie input::-webkit-outer-spin-button,.serie input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .serie input[type=number]{-moz-appearance:textfield;appearance:textfield}
@@ -235,7 +245,7 @@ html.grande body{zoom:1.15}
 <main>
   <header class="cabecalho">
     <h1>Registo do ginásio</h1>
-    <button type="button" class="icone roda" id="btnMenu" aria-label="Menu" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.3 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
+    <button type="button" class="icone roda" id="btnMenu" aria-label="Ajustes" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1a7.4 7.4 0 0 0 1.7 1l.3 2.6h4l.4-2.6a7.4 7.4 0 0 0 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
     <p id="estado" class="escondido" style="flex-basis:100%"></p>
   </header>
   <button type="button" id="btnInstalar" class="escondido" style="margin:-4px 0 14px">Instalar a app</button>
@@ -264,11 +274,6 @@ html.grande body{zoom:1.15}
     </div></div>
   </section>
 
-  <section class="bloco">
-    <h2>Máquinas</h2>
-    <p class="sub">Toca numa máquina para ver a evolução, mudar o nome ou a foto.</p>
-    <div class="grelha" id="grelha"></div>
-  </section>
 
   <section class="bloco">
     <h2>Grupos musculares</h2>
@@ -281,15 +286,26 @@ html.grande body{zoom:1.15}
 </main>
 
 <div class="fundo-painel escondido" id="menuFundo"><div class="painel" role="dialog" aria-modal="true" aria-labelledby="menuTitulo" id="menuPainel">
-  <div class="painel-topo"><h2 id="menuTitulo" style="margin:0">Menu</h2><button type="button" id="btnFecharMenu">Fechar</button></div>
+  <div class="painel-topo"><h2 id="menuTitulo" style="margin:0">Ajustes</h2><button type="button" id="btnFecharMenu">Fechar</button></div>
   <section class="bloco">
     <h2>Visualização</h2>
-    <p class="sub">Para quem vê mal: aumenta todos os textos e símbolos da app em 15%.</p>
-    <div class="linha-botoes"><button type="button" id="btnLetra" aria-pressed="false"><svg viewBox="0 0 32 16" width="34" height="17" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="8" cy="9" r="5.5"/><circle cx="24" cy="9" r="5.5"/><path d="M13.5 8.2c1.6-1.4 3.4-1.4 5 0M2.5 9L1 4M29.5 9L31 4"/></g></svg><span id="txtLetra">Aumentar 15%</span></button></div>
+    <p class="sub">Para quem vê mal: aumenta todos os textos e símbolos da app em 30%.</p>
+    <div class="linha-botoes"><button type="button" id="btnLetra" aria-pressed="false"><svg viewBox="0 0 32 16" width="34" height="17" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="8" cy="9" r="5.5"/><circle cx="24" cy="9" r="5.5"/><path d="M13.5 8.2c1.6-1.4 3.4-1.4 5 0M2.5 9L1 4M29.5 9L31 4"/></g></svg><span id="txtLetra">Aumentar 30%</span></button></div>
+  </section>
+  <section class="bloco">
+    <h2>Máquinas</h2>
+    <p class="sub">Toca numa máquina para ver a evolução e mudar o nome, a foto ou os exercícios que fazes nela.</p>
+    <div class="grelha" id="grelha"></div>
+  </section>
+  <section class="bloco">
+    <h2>Lista de grupos musculares</h2>
+    <p class="sub">Mantém o dedo num grupo para lhe mudar o nome ou o apagar.</p>
+    <div class="chips grupos" id="gruposAjustes"></div>
+    <div class="outra"><input type="text" id="outraParteAj" maxlength="30" placeholder="Outro grupo muscular" autocomplete="off"><button type="button" id="btnOutraAj">Juntar</button></div>
   </section>
   <section class="bloco">
     <h2>Planos de treino</h2>
-    <p class="sub">Conjuntos de máquinas para fazer no mesmo dia (por exemplo, Treino A e Treino B). Ao criar um novo treino, a app sugere o plano seguinte.</p>
+    <p class="sub">Conjuntos de exercícios para fazer no mesmo dia (por exemplo, Treino A e Treino B). Ao criar um novo treino, a app sugere o plano seguinte.</p>
     <ul class="hist" id="planosLista"></ul>
     <div class="linha-botoes"><button type="button" class="principal" id="btnNovoPlano">+ Novo plano</button></div>
   </section>
@@ -342,7 +358,7 @@ html.grande body{zoom:1.15}
 
 <script>
 {
-var VERSAO = '3.19';
+var VERSAO = '4.0';
 var CHAVE = 'registo-ginasio';
 var $ = function(id){ return document.getElementById(id); };
 var maquinas = {};   // id -> {nome, foto, criada}
@@ -383,7 +399,18 @@ function haDias(k, ref){ // 'há x dias' contados a partir do dia ref
 }
 function diaVazio(){ return {ordem:[], s:{}, n:{}}; }
 var PARTES = ['Peito','Costas','Ombros','Bíceps','Tríceps','Antebraços','Abdominais','Lombar','Glúteos','Quadríceps','Posteriores da coxa','Gémeos','Adutores','Abdutores','Cardio'];
-function partesDe(m){ return m && Array.isArray(m.partes) ? m.partes : []; }
+function exsGuardados(m){ return m && Array.isArray(m.ex) && m.ex.length ? m.ex : null; }
+function partesDe(m){ // grupos musculares da máquina (os dos seus exercícios)
+  var ex = exsGuardados(m);
+  if(ex){ var g = []; ex.forEach(function(e){ if(e.g && g.indexOf(e.g) < 0) g.push(e.g); }); return g; }
+  return m && Array.isArray(m.partes) ? m.partes : [];
+}
+function exsDe(m){ // exercícios da máquina; nas máquinas antigas, um por grupo muscular
+  var ex = exsGuardados(m); if(ex) return ex;
+  var ps = m && Array.isArray(m.partes) ? m.partes : [];
+  return ps.length ? ps.map(function(p){ return {id:'g:' + p, nome:p, g:p}; }) : [{id:'x0', nome:(m && m.nome) || 'Exercício', g:''}];
+}
+function limparEx(lista){ return (Array.isArray(lista) ? lista : []).filter(function(e){ return e && typeof e.id === 'string'; }).map(function(e){ return {id:e.id, nome:String(e.nome || ''), g:typeof e.g === 'string' ? e.g : ''}; }); }
 var planos = []; // planos de treino: [{id, nome, itens:[{m:idMáquina, g:grupo}]}]
 var precos = []; // mensalidades: [{desde:'AAAA-MM-DD', valor:35}]
 var grupos = null; // lista dos grupos musculares (os de origem e os criados), editável; null = a de origem
@@ -394,10 +421,13 @@ function todasPartes(){
   return base.concat(extra.sort(function(a, b){ return a.localeCompare(b, 'pt'); }));
 }
 function maqDe(d, key){ return (d && d.m && d.m[key]) || key; } // nos registos antigos, o exercício tem o id da máquina
-function parteDoDia(d, id){ // a parte do corpo escolhida nesse dia; nos registos antigos, a primeira da máquina
-  var ps = partesDe(maquinas[maqDe(d, id)]), g = d && d.g && d.g[id];
-  return g && ps.indexOf(g) >= 0 ? g : (ps[0] || 'Sem grupo muscular');
+function exDoDia(d, key){ // o exercício feito nessa entrada do treino
+  var exs = exsDe(maquinas[maqDe(d, key)]), xid = d && d.x && d.x[key], g = d && d.g && d.g[key], f = null;
+  if(xid) f = exs.filter(function(e){ return e.id === xid; })[0];
+  if(!f && g) f = exs.filter(function(e){ return e.g === g; })[0];
+  return f || exs[0];
 }
+function parteDoDia(d, id){ var e = exDoDia(d, id); return e && e.g ? e.g : 'Sem grupo muscular'; }
 function etiquetas(m){ var p = partesDe(m); return p.length ? '<span class="etiquetas">' + p.map(function(x){ return '<span>' + esc(x) + '</span>'; }).join('') + '</span>' : ''; }
 function botoesGrupos(sel){ return todasPartes().map(function(p){ return '<button type="button" data-parte="' + esc(p) + '" aria-pressed="' + (sel.indexOf(p) >= 0) + '">' + esc(p) + '</button>'; }).join(''); }
 function chipsPartes(sel){
@@ -448,7 +478,7 @@ function gravarDia(k){
   if(d && !d.ordem.length) delete dias[k];
   if(modo === 'db'){
     var ref = db.collection(base).doc('dia-' + k);
-    (dias[k] ? ref.set({ordem:dias[k].ordem, m:dias[k].m || {}, s:dias[k].s, n:dias[k].n || {}, f:dias[k].f || {}, plano:dias[k].plano || '', g:dias[k].g || {}, ini:dias[k].ini || '', fim:dias[k].fim || ''}) : ref.delete()).catch(function(){ avisar('Não foi possível guardar este treino.'); });
+    (dias[k] ? ref.set({ordem:dias[k].ordem, m:dias[k].m || {}, s:dias[k].s, n:dias[k].n || {}, f:dias[k].f || {}, x:dias[k].x || {}, plano:dias[k].plano || '', g:dias[k].g || {}, ini:dias[k].ini || '', fim:dias[k].fim || ''}) : ref.delete()).catch(function(){ avisar('Não foi possível guardar este treino.'); });
   } else gravarLocal();
 }
 function gravarCfg(){
@@ -458,7 +488,7 @@ function gravarCfg(){
 function gravarMaq(id){
   if(modo === 'db'){
     var ref = db.collection(base).doc('maq-' + id), m = maquinas[id];
-    (m ? ref.set({nome:m.nome, foto:m.foto || '', partes:partesDe(m), criada:m.criada}) : ref.delete()).catch(function(){ avisar('Não foi possível guardar a máquina (a foto pode ser grande demais).'); });
+    (m ? ref.set({nome:m.nome, foto:m.foto || '', partes:partesDe(m), ex:exsGuardados(m) || [], criada:m.criada}) : ref.delete()).catch(function(){ avisar('Não foi possível guardar a máquina (a foto pode ser grande demais).'); });
   } else gravarLocal();
 }
 
@@ -469,17 +499,27 @@ function ultimaVez(id, antesDe){ // id da máquina
   for(var i = 0; i < h.length; i++) if(h[i].k < antesDe) return h[i];
   return null;
 }
+function historicoEx(mid, xid){ // por dia, as vezes que fizeste este exercício
+  return diasOrdenados().map(function(k){
+    var d = dias[k], s = [];
+    d.ordem.forEach(function(x){ if(maqDe(d, x) === mid && exDoDia(d, x).id === xid) s = s.concat(cheias(d.s[x])); });
+    return {k:k, s:s};
+  }).filter(function(x){ return x.s.length; });
+}
+function ultimaVezEx(mid, xid, antesDe){ var h = historicoEx(mid, xid); for(var i = 0; i < h.length; i++) if(h[i].k < antesDe) return h[i]; return null; }
 function historicoMaq(id){ // por dia, juntando todas as vezes que a máquina entrou nesse treino
   return diasOrdenados().map(function(k){
     var d = dias[k], s = [], n = [];
-    d.ordem.forEach(function(x){ if(maqDe(d, x) === id){ s = s.concat(cheias(d.s[x])); if(d.n && d.n[x]) n.push(d.n[x]); } });
-    return {k:k, s:s, n:n.join(' · ')};
+    d.ordem.forEach(function(x){ if(maqDe(d, x) === id){ var c = cheias(d.s[x]); if(c.length) s.push({e:exDoDia(d, x).nome, s:c}); if(d.n && d.n[x]) n.push(d.n[x]); } });
+    var todas = []; s.forEach(function(p){ todas = todas.concat(p.s); });
+    return {k:k, s:todas, partes:s, n:n.join(' · ')};
   }).filter(function(x){ return x.s.length; });
 }
 
 /* ---------- desenhar ---------- */
 function desenhar(){ desenharDia(); desenharGrelha(); desenharPartes(); desenharHist(); }
 
+function subMaq(m, e){ return e && m && e.nome !== m.nome ? '<span class="sub-maq">' + esc(m.nome) + '</span>' : ''; }
 function linhaSerie(id, i, x, ph){
   var phR = ph && ph.r ? ph.r : '', phP = ph && ph.p != null ? fmt(ph.p) : '';
   return '<div class="serie">' +
@@ -491,8 +531,7 @@ function linhaSerie(id, i, x, ph){
   '</div>';
 }
 function dica(key, i, lista){
-  var id = maqDe(dias[diaAtual], key); // valor de referência, a cinzento: a mesma série da última vez, ou a série anterior de hoje
-  var u = ultimaVez(id, diaAtual);
+  var dd = dias[diaAtual], u = ultimaVezEx(maqDe(dd, key), exDoDia(dd, key).id, diaAtual); // valor de referência: a mesma série da última vez, ou a anterior de hoje
   if(u && u.s[i]) return u.s[i];
   if(i > 0 && cheia(lista[i - 1])) return lista[i - 1];
   return u ? u.s[u.s.length - 1] : null;
@@ -522,15 +561,15 @@ function desenharDia(){
     if((d.f || {})[id]){
       var nota = (d.n || {})[id];
       return '<div class="cartao fechado" data-card="' + esc(id) + '"><div class="cartao-topo">' + fotoHtml(m, 'mini') +
-        '<div class="nome"><strong data-ver="' + esc(mid) + '">' + esc(m.nome) + '</strong>' + (partesDe(m).length ? '<span class="etiquetas"><span class="sel">' + esc(parteDoDia(d, id)) + '</span></span>' : '') + '<table class="feito-tab"><thead><tr><th>Repetições</th><th>Peso</th></tr></thead><tbody>' + cheias(lista).map(function(x){ return '<tr><td>' + esc(x.r) + '</td><td>' + esc(fmt(x.p)) + ' kg</td></tr>'; }).join('') + '</tbody><tfoot><tr><td colspan="2">Peso total = ' + esc(fmt(volume(lista))) + ' kg</td></tr></tfoot></table>' + (nota ? '<span class="feito"><em>' + esc(nota) + '</em></span>' : '') + '</div>' +
+        '<div class="nome"><strong data-ver="' + esc(mid) + '">' + esc(exDoDia(d, id).nome) + '</strong>' + subMaq(m, exDoDia(d, id)) + (exDoDia(d, id).g ? '<span class="etiquetas"><span class="sel">' + esc(exDoDia(d, id).g) + '</span></span>' : '') + '<table class="feito-tab"><thead><tr><th>Repetições</th><th>Peso</th></tr></thead><tbody>' + cheias(lista).map(function(x){ return '<tr><td>' + esc(x.r) + '</td><td>' + esc(fmt(x.p)) + ' kg</td></tr>'; }).join('') + '</tbody><tfoot><tr><td colspan="2">Peso total = ' + esc(fmt(volume(lista))) + ' kg</td></tr></tfoot></table>' + (nota ? '<span class="feito"><em>' + esc(nota) + '</em></span>' : '') + '</div>' +
         '<button type="button" data-editar="' + esc(id) + '">Editar</button></div></div>';
     }
-    var u = ultimaVez(mid, k);
+    var exo = exDoDia(d, id), u = ultimaVezEx(mid, exo.id, k);
     var linhas = lista.map(function(x, i){ return linhaSerie(id, i, x, dica(id, i, lista)); }).join('');
     return '<div class="cartao" data-card="' + esc(id) + '">' +
       '<div class="cartao-topo">' + fotoHtml(m, 'mini') +
-        '<div class="nome"><strong data-ver="' + esc(mid) + '">' + esc(m.nome) + '</strong>' +
-        (partesDe(m).length > 1 ? '<span class="escolha-parte" aria-label="Grupo muscular trabalhado hoje">' + partesDe(m).map(function(p){ return '<button type="button" data-mudar-parte="' + esc(p) + '" data-maq-parte="' + esc(id) + '" aria-pressed="' + (parteDoDia(d, id) === p) + '">' + esc(p) + '</button>'; }).join('') + '</span>' : etiquetas(m)) + '<span>' + (u ? 'Última vez ' + esc(haDias(u.k, k)) + ': ' + esc(seriesTxt(u.s)) : 'Primeira vez nesta máquina') + '</span></div>' +
+        '<div class="nome"><strong data-ver="' + esc(mid) + '">' + esc(exo.nome) + '</strong>' + subMaq(m, exo) +
+        (exo.g ? '<span class="etiquetas"><span class="sel">' + esc(exo.g) + '</span></span>' : '') + '<span>' + (u ? 'Última vez ' + esc(haDias(u.k, k)) + ': ' + esc(seriesTxt(u.s)) : 'Primeira vez neste exercício') + '</span></div>' +
       '</div>' +
       '<div class="serie cab" aria-hidden="true"><span></span><span>Repetições</span><span></span><span>Peso (kg)</span><span></span></div>' +
       '<div class="series">' + (linhas || '<p class="nota" style="margin:0">Ainda sem séries.</p>') + '</div>' +
@@ -603,11 +642,24 @@ function escolherMaquina(id){
     '<div class="cartao-topo" style="margin-bottom:14px">' + fotoHtml(maquinas[id], 'mini') + '<div class="nome"><strong>' + esc(maquinas[id].nome) + '</strong><span class="sub">Esta máquina trabalha vários grupos musculares. Escolhe o de hoje.</span></div></div>' +
     '<div class="chips">' + ps.map(function(p){ return '<button type="button" data-parte-hoje="' + esc(p) + '" data-maq-hoje="' + esc(id) + '">' + esc(p) + '</button>'; }).join('') + '</div>');
 }
-function adicionarAoTreino(id, parte){ // a mesma máquina pode entrar várias vezes no treino
+function notaAnterior(mid, xid, ate, salta){ // a nota da última vez neste exercício ('' se foi apagada)
+  var ks = Object.keys(dias).filter(function(k){ return k <= ate; }).sort().reverse();
+  for(var i = 0; i < ks.length; i++){
+    var d = dias[ks[i]];
+    for(var j = d.ordem.length - 1; j >= 0; j--){
+      var x = d.ordem[j]; if(x === salta) continue;
+      if(maqDe(d, x) === mid && exDoDia(d, x).id === xid) return (d.n || {})[x] || '';
+    }
+  }
+  return '';
+}
+function herdarNota(d, key){ var n = notaAnterior(maqDe(d, key), exDoDia(d, key).id, diaAtual, key); if(n){ if(!d.n) d.n = {}; d.n[key] = n; } }
+function adicionarAoTreino(id, xid){ // o mesmo exercício pode entrar várias vezes no treino
   var d = garantirDia(diaAtual), key = 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
-  if(!d.m) d.m = {};
-  d.m[key] = id;
-  if(parte){ if(!d.g) d.g = {}; d.g[key] = parte; }
+  var exs = exsDe(maquinas[id]), e = exs.filter(function(x){ return x.id === xid; })[0] || exs[0];
+  if(!d.m) d.m = {}; if(!d.x) d.x = {}; if(!d.g) d.g = {};
+  d.m[key] = id; d.x[key] = e.id; if(e.g) d.g[key] = e.g;
+  herdarNota(d, key); // a nota mantém-se até a apagares
   d.ordem.push(key);
   d.s[key] = [{r:null, p:null}];
   delete d.fim;
@@ -670,7 +722,15 @@ $('treino').addEventListener('click', function(e){
     focarSerie(b.dataset.serie, l.length - 1, 'r');
   } else if(b.dataset.mudarParte){
     if(!d.g) d.g = {};
-    d.g[b.dataset.maqParte] = b.dataset.mudarParte;
+    var kx = b.dataset.maqParte, ta = $('treino').querySelector('textarea[data-nota="' + kx + '"]');
+    var velha = notaAnterior(maqDe(d, kx), parteDoDia(d, kx), diaAtual, kx), atual = ta ? ta.value.trim() : ((d.n || {})[kx] || '');
+    d.g[kx] = b.dataset.mudarParte;
+    if(atual === velha){ // a nota era a herdada: troca pela do outro grupo muscular
+      var nova = notaAnterior(maqDe(d, kx), parteDoDia(d, kx), diaAtual, kx);
+      if(!d.n) d.n = {};
+      if(nova) d.n[kx] = nova; else delete d.n[kx];
+      if(ta) ta.value = nova;
+    }
     Array.prototype.forEach.call(b.parentNode.children, function(c){ c.setAttribute('aria-pressed', c === b); });
     gravarDia(diaAtual); desenharPartes();
   } else if(b.dataset.proximo){
@@ -836,42 +896,81 @@ $('btnAdicionar').addEventListener('click', function(){
   });
   filtroAtual = '';
   var usadas = todasPartes().filter(function(p){ return ids.some(function(id){ return partesDe(maquinas[id]).indexOf(p) >= 0; }); });
-  abrirPainel(topoPainel('Escolhe a máquina ou o grupo muscular') +
+  var dA = dias[diaAtual];
+  abrirPainel(topoPainel('Escolhe o exercício ou o grupo muscular') +
     (usadas.length ? '<div class="chips chips-filtro" id="filtroPartes"><button type="button" data-filtro="" aria-pressed="true">Todas</button>' + usadas.map(function(p){ return '<button type="button" data-filtro="' + esc(p) + '" aria-pressed="false">' + esc(p) + '</button>'; }).join('') + '</div>' : '') +
     '<div class="grelha">' + ids.map(function(id){
-      var vezes = no.filter(function(x){ return maqDe(dias[diaAtual], x) === id; }).length;
-      return '<button type="button" class="maq" data-escolher="' + esc(id) + '" data-partes="' + esc(partesDe(maquinas[id]).join('|')) + '">' + fotoHtml(maquinas[id], 'foto') + '<span class="txt"><strong>' + esc(maquinas[id].nome) + '</strong>' + etiquetas(maquinas[id]) + (vezes ? '<span>Já ' + (vezes === 1 ? 'entrou 1 vez' : 'entrou ' + vezes + ' vezes') + ' hoje</span>' : '') + '</span></button>';
+      var m = maquinas[id];
+      return exsDe(m).map(function(e){
+        var vezes = no.filter(function(x){ return maqDe(dA, x) === id && exDoDia(dA, x).id === e.id; }).length;
+        return '<button type="button" class="maq" data-escolher="' + esc(id) + '" data-ex="' + esc(e.id) + '" data-partes="' + esc(e.g) + '">' + fotoHtml(m, 'foto') + '<span class="txt"><strong>' + esc(e.nome) + '</strong>' + subMaq(m, e) + (e.g ? '<span class="etiquetas"><span>' + esc(e.g) + '</span></span>' : '') + (vezes ? '<span>Já ' + (vezes === 1 ? 'entrou 1 vez' : 'entrou ' + vezes + ' vezes') + ' hoje</span>' : '') + '</span></button>';
+      }).join('');
     }).join('') + '<button type="button" class="maq nova" data-nova>+ Nova máquina</button></div>');
 });
 
 var fotoPendente = null, fotoAlvo = null;
+/* exercícios da máquina: nome e grupo muscular de cada um */
+var exEdit = [];
+function novoExId(){ return 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+function editorEx(){
+  return '<div class="campo" style="margin-top:12px"><label>Exercícios que fazes nesta máquina</label><p class="nota" style="margin:0 0 4px">Cada um com o seu nome e grupo muscular, por exemplo “Pés altos” em glúteos e “Pés juntos” em quadríceps.</p><div id="exLista"></div>' +
+    '<div class="linha-botoes" style="margin:6px 0 0"><button type="button" data-ex-junta>+ Exercício</button></div></div>';
+}
+function desenharEx(){
+  var c = $('exLista'); if(!c) return;
+  c.innerHTML = exEdit.map(function(e, i){
+    return '<div class="ex-linha"><input type="text" maxlength="50" data-ex-nome="' + i + '" value="' + esc(e.nome) + '" placeholder="Nome do exercício" aria-label="Nome do exercício ' + (i + 1) + '">' +
+      '<button type="button" class="icone perigo" data-ex-tira="' + i + '" aria-label="Tirar exercício"' + (exEdit.length < 2 ? ' disabled' : '') + '>✕</button>' +
+      '<select data-ex-g="' + i + '" aria-label="Grupo muscular do exercício ' + (i + 1) + '"><option value="">Sem grupo muscular</option>' +
+      todasPartes().map(function(p){ return '<option value="' + esc(p) + '"' + (e.g === p ? ' selected' : '') + '>' + esc(p) + '</option>'; }).join('') +
+      '<option value="__novo">+ Outro grupo muscular…</option></select></div>';
+  }).join('');
+}
+function aplicarEx(m){ // grava na máquina os exercícios do editor
+  var lista = exEdit.map(function(e){ return {id:e.id, nome:String(e.nome || '').trim(), g:e.g || ''}; });
+  lista.forEach(function(e){ if(!e.nome) e.nome = e.g || m.nome; });
+  if(!lista.length) lista = [{id:novoExId(), nome:m.nome, g:''}];
+  m.ex = lista;
+  m.partes = partesDe(m);
+}
+$('painel').addEventListener('input', function(e){ var t = e.target; if(t.dataset && t.dataset.exNome != null && exEdit[+t.dataset.exNome]) exEdit[+t.dataset.exNome].nome = t.value; });
+$('painel').addEventListener('change', function(e){
+  var t = e.target; if(!t.dataset || t.dataset.exG == null) return;
+  var i = +t.dataset.exG;
+  if(t.value === '__novo'){ t.value = exEdit[i].g; abrirMenuGrupo('', i); return; }
+  var antes = exEdit[i].g; exEdit[i].g = t.value;
+  if(!exEdit[i].nome || exEdit[i].nome === antes){ exEdit[i].nome = t.value; var inp = $('painel').querySelector('[data-ex-nome="' + i + '"]'); if(inp) inp.value = t.value; }
+});
 function abrirNova(juntar){
-  fotoPendente = null;
+  fotoPendente = null; exEdit = [{id:novoExId(), nome:'', g:''}];
   abrirPainel('<div class="painel-topo"><h2 style="margin:0">Nova máquina</h2></div>' +
     '<div class="campo"><label for="novoNome">Nome da máquina</label><input type="text" id="novoNome" maxlength="60" placeholder="Por exemplo: Leg press" autocomplete="off"></div>' +
-    '<div class="campo"><label>Grupos musculares que trabalha (podes escolher vários)</label>' + chipsPartes([]) + '</div>' +
     '<div id="novaFotoVer"></div>' +
     '<div class="linha-botoes"><button type="button" data-foto="nova">Adicionar foto</button></div>' +
+    editorEx() +
     '<p class="nota erro" id="novaErro"></p>' +
     '<div class="linha-botoes"><button type="button" class="principal" data-criar="' + (juntar ? 1 : 0) + '">' + (juntar ? 'Criar e juntar ao treino' : 'Criar máquina') + '</button><button type="button" class="perigo" data-fechar>Apagar</button></div>');
+  desenharEx();
   setTimeout(function(){ var i = $('novoNome'); if(i) i.focus(); }, 50);
 }
 
 function abrirMaquina(id, soVer){ // soVer: aberta a partir do treino, só para consultar; editar é na secção Máquinas
   var m = maquinas[id]; if(!m) return;
   var h = historicoMaq(id);
+  exEdit = JSON.parse(JSON.stringify(exsDe(m)));
   abrirPainel('<div class="painel-topo"><h2 style="margin:0">' + esc(m.nome) + '</h2></div>' + (soVer ? '' : '<input type="hidden" id="painelMaq" value="' + esc(id) + '">') +
     (m.foto ? fotoHtml(m, 'foto-grande') : '') +
-    (soVer ? etiquetas(m) : '<div class="linha-botoes"><button type="button" data-foto="' + esc(id) + '">' + (m.foto ? 'Mudar foto' : 'Adicionar foto') + '</button>' +
+    (soVer ? '<p class="sub" style="margin:0">Exercícios: ' + esc(exsDe(m).map(function(e){ return e.nome + (e.g && e.g !== e.nome ? ' (' + e.g + ')' : ''); }).join(', ')) + '</p>' : '<div class="linha-botoes"><button type="button" data-foto="' + esc(id) + '">' + (m.foto ? 'Mudar foto' : 'Adicionar foto') + '</button>' +
       (m.foto ? '<button type="button" data-sem-foto="' + esc(id) + '">Remover foto</button>' : '') + '</div>' +
     '<div class="campo"><label for="editNome">Nome</label><input type="text" id="editNome" maxlength="60" value="' + esc(m.nome) + '" data-maq-nome="' + esc(id) + '"></div>' +
-    '<div class="campo"><label>Grupos musculares que trabalha (podes escolher vários)</label>' + chipsPartes(partesDe(m)) + '</div>') +
+    editorEx()) +
     '<h2 style="margin-top:14px">Evolução</h2>' +
     (h.length ? opcoesGraf('maq') : '') +
-    (h.length ? '<ul class="hist-maq">' + h.map(function(x){ return '<li><span>' + esc(nomeDia(x.k, true)) + ' ' + String(deChave(x.k).getFullYear()).slice(2) + esc(rotuloTreino(x.k)) + '</span><span>' + esc(seriesTxt(x.s)) + (x.n ? '<em>' + esc(x.n) + '</em>' : '') + '</span></li>'; }).join('') + '</ul>'
+    (h.length ? '<ul class="hist-maq">' + h.map(function(x){ return '<li><span>' + esc(nomeDia(x.k, true)) + ' ' + String(deChave(x.k).getFullYear()).slice(2) + esc(rotuloTreino(x.k)) + '</span><span>' + esc(seriesTxt(x.s)) + (x.partes.length > 1 || (x.partes[0] && x.partes[0].e !== m.nome) ? '<em class="ex">' + esc(x.partes.map(function(p){ return p.e; }).join(', ')) + '</em>' : '') + (x.n ? '<em>' + esc(x.n) + '</em>' : '') + '</span></li>'; }).join('') + '</ul>'
               : '<p class="nota">Ainda não usaste esta máquina.</p>') +
-    (soVer ? '<p class="nota" style="margin-top:14px">Para mudar o nome, a foto ou os grupos musculares, vai à secção Máquinas.</p><div class="linha-botoes" style="margin-top:10px"><button type="button" class="principal" data-fechar>Fechar</button></div>'
+    (soVer ? '<p class="nota" style="margin-top:14px">Para mudar o nome, a foto ou os exercícios, vai aos Ajustes (roda dentada) → Máquinas.</p><div class="linha-botoes" style="margin-top:10px"><button type="button" class="principal" data-fechar>Fechar</button></div>'
            : '<div class="linha-botoes" style="margin-top:18px"><button type="button" class="principal" data-gravar="' + esc(id) + '">Gravar máquina</button><button type="button" class="perigo" data-pedir-apagar="' + esc(id) + '">Apagar máquina</button></div><div id="zonaApagar"></div>'));
+  if(!soVer) desenharEx();
   if(h.length){ graf = {tipo:'maq', alvo:id, met:graf.tipo === 'maq' ? graf.met : 'max', per:graf.per}; desenharGraf(); }
 }
 
@@ -972,11 +1071,13 @@ $('painel').addEventListener('click', function(e){
     if(mg){
       var nmg = ($('editNome') ? $('editNome').value : mg.nome).trim();
       if(nmg) mg.nome = nmg;
-      mg.partes = partesEscolhidas();
+      aplicarEx(mg);
       gravarMaq(ig);
     }
     fecharPainel(); desenhar(); avisar('Máquina gravada.');
   }
+  else if(b.hasAttribute('data-ex-junta')){ exEdit.push({id:novoExId(), nome:'', g:''}); desenharEx(); var ul = $('painel').querySelector('[data-ex-nome="' + (exEdit.length - 1) + '"]'); if(ul) ul.focus(); }
+  else if(b.dataset.exTira != null){ if(exEdit.length > 1){ exEdit.splice(+b.dataset.exTira, 1); desenharEx(); } }
   else if(b.dataset.met){ graf.met = b.dataset.met; desenharGraf(); }
   else if(b.dataset.per){ graf.per = b.dataset.per; desenharGraf(); }
   else if(b.dataset.abrirMaq) abrirMaquina(b.dataset.abrirMaq);
@@ -1002,7 +1103,7 @@ $('painel').addEventListener('click', function(e){
     var f = b.dataset.filtro; filtroAtual = f;
     Array.prototype.forEach.call($('painel').querySelectorAll('[data-escolher]'), function(m){ m.classList.toggle('escondido', !!f && m.dataset.partes.split('|').indexOf(f) < 0); });
   }
-  else if(b.dataset.escolher) escolherMaquina(b.dataset.escolher);
+  else if(b.dataset.escolher) adicionarAoTreino(b.dataset.escolher, b.dataset.ex);
   else if(b.dataset.parteHoje) adicionarAoTreino(b.dataset.maqHoje, b.dataset.parteHoje);
   else if(b.hasAttribute('data-nova')) abrirNova(true);
   else if(b.dataset.foto){ fotoAlvo = b.dataset.foto; $('ficheiroFoto').value = ''; $('ficheiroFoto').click(); }
@@ -1011,9 +1112,10 @@ $('painel').addEventListener('click', function(e){
     var nome = $('novoNome').value.trim();
     if(!nome){ $('novaErro').textContent = 'Dá um nome à máquina.'; $('novoNome').focus(); return; }
     var id = novoId();
-    maquinas[id] = {nome:nome, foto:fotoPendente || '', partes:partesEscolhidas(), criada:new Date().toISOString()};
+    maquinas[id] = {nome:nome, foto:fotoPendente || '', partes:[], criada:new Date().toISOString()};
+    aplicarEx(maquinas[id]);
     gravarMaq(id);
-    if(b.dataset.criar === '1') adicionarAoTreino(id); else { fecharPainel(); desenhar(); avisar('Máquina criada.'); }
+    if(b.dataset.criar === '1') adicionarAoTreino(id, maquinas[id].ex[0].id); else { fecharPainel(); desenhar(); avisar('Máquina criada.'); }
   }
   else if(b.dataset.pedirApagar){
     var idA = b.dataset.pedirApagar, n = historicoMaq(idA).length;
@@ -1047,21 +1149,39 @@ $('painel').addEventListener('keydown', function(e){
 
 /* ---------- editar e apagar grupos musculares (toque longo) ---------- */
 var toqueLongo = {t:null, x:0, y:0, disparou:false};
-$('painel').addEventListener('pointerdown', function(e){
-  var b = e.target.closest('#chipsPartes [data-parte]'); if(!b) return;
+document.addEventListener('pointerdown', function(e){
+  var b = e.target.closest && e.target.closest('.chips.grupos [data-parte]'); if(!b) return;
   toqueLongo.disparou = false; toqueLongo.x = e.clientX; toqueLongo.y = e.clientY;
   clearTimeout(toqueLongo.t);
   toqueLongo.t = setTimeout(function(){ toqueLongo.disparou = true; if(navigator.vibrate) try{ navigator.vibrate(15); }catch(er){} abrirMenuGrupo(b.dataset.parte); }, 550);
 });
-['pointerup', 'pointercancel', 'pointerleave'].forEach(function(ev){ $('painel').addEventListener(ev, function(){ clearTimeout(toqueLongo.t); }); });
-$('painel').addEventListener('pointermove', function(e){ if(Math.abs(e.clientX - toqueLongo.x) > 10 || Math.abs(e.clientY - toqueLongo.y) > 10) clearTimeout(toqueLongo.t); });
-$('painel').addEventListener('contextmenu', function(e){ if(e.target.closest('#chipsPartes')) e.preventDefault(); });
+['pointerup', 'pointercancel'].forEach(function(ev){ document.addEventListener(ev, function(){ clearTimeout(toqueLongo.t); }); });
+document.addEventListener('pointermove', function(e){ if(Math.abs(e.clientX - toqueLongo.x) > 10 || Math.abs(e.clientY - toqueLongo.y) > 10) clearTimeout(toqueLongo.t); });
+document.addEventListener('contextmenu', function(e){ if(e.target.closest && e.target.closest('.chips.grupos')) e.preventDefault(); });
+function desenharGruposAjustes(){ var c = $('gruposAjustes'); if(c) c.innerHTML = botoesGrupos([]); }
+function juntarGrupo(v){
+  v = String(v || '').trim().replace(/\s+/g, ' '); if(!v) return '';
+  v = v.charAt(0).toUpperCase() + v.slice(1);
+  var ja = todasPartes().filter(function(x){ return x.toLowerCase() === v.toLowerCase(); })[0];
+  if(ja) return ja;
+  grupos = listaGrupos().concat([v]); gravarCfg(); desenharGruposAjustes(); return v;
+}
+$('btnOutraAj').addEventListener('click', function(){ var i = $('outraParteAj'); if(juntarGrupo(i.value)){ i.value = ''; avisar('Grupo muscular junto.'); } else i.focus(); });
+$('outraParteAj').addEventListener('keydown', function(e){ if(e.key === 'Enter'){ e.preventDefault(); $('btnOutraAj').click(); } });
 
-var grupoEdit = '';
+var grupoEdit = '', grupoParaEx = null;
 function usosGrupo(p){ return Object.keys(maquinas).filter(function(id){ return partesDe(maquinas[id]).indexOf(p) >= 0; }); }
-function abrirMenuGrupo(p){
-  grupoEdit = p;
+function abrirMenuGrupo(p, paraEx){
+  grupoEdit = p; grupoParaEx = paraEx == null ? null : paraEx;
   var n = usosGrupo(p).length;
+  if(!p){ // criar um grupo novo a partir do exercício
+    $('grupoMenu').innerHTML = '<div class="painel-topo"><h2 style="margin:0">Novo grupo muscular</h2></div>' +
+      '<div class="campo"><label for="grupoNome">Nome</label><input type="text" id="grupoNome" maxlength="30" autocomplete="off" value=""></div>' +
+      '<p class="nota erro" id="grupoErro"></p>' +
+      '<div class="linha-botoes" id="grupoBotoes"><button type="button" class="principal" data-g-gravar>Gravar</button><button type="button" data-g-cancelar>Cancelar</button></div>';
+    $('grupoFundo').classList.remove('escondido'); setTimeout(function(){ var g = $('grupoNome'); if(g) g.focus(); }, 50);
+    return;
+  }
   $('grupoMenu').innerHTML = '<div class="painel-topo"><h2 style="margin:0">Editar grupo muscular</h2></div>' +
     '<div class="campo"><label for="grupoNome">Nome</label><input type="text" id="grupoNome" maxlength="30" autocomplete="off" value="' + esc(p) + '"></div>' +
     '<p class="nota">' + (n ? 'Usado em ' + n + (n === 1 ? ' máquina' : ' máquinas') + '.' : 'Ainda não está em nenhuma máquina.') + '</p>' +
@@ -1071,18 +1191,23 @@ function abrirMenuGrupo(p){
 }
 function fecharMenuGrupo(){ $('grupoFundo').classList.add('escondido'); $('grupoMenu').innerHTML = ''; grupoEdit = ''; }
 function refazerChips(trocar){
-  var c = $('chipsPartes'); if(!c) return;
-  var sel = partesEscolhidas().map(trocar).filter(Boolean);
-  c.innerHTML = botoesGrupos(sel);
+  desenharGruposAjustes();
+  exEdit.forEach(function(e){ var n = trocar(e.g); if(n !== e.g){ if(e.nome === e.g) e.nome = n || e.nome; e.g = n || ''; } });
+  desenharEx();
 }
 function renomearGrupo(velho, novo){
   var lg = listaGrupos().slice(), i = lg.indexOf(velho);
   if(i >= 0) lg[i] = novo; else lg.push(novo);
   grupos = lg; gravarCfg();
   Object.keys(maquinas).forEach(function(id){
-    var ps = partesDe(maquinas[id]), j = ps.indexOf(velho);
-    if(j >= 0){ ps = ps.slice(); ps[j] = novo; maquinas[id].partes = ps.filter(function(x, k){ return ps.indexOf(x) === k; }); gravarMaq(id); }
+    var m = maquinas[id], ex = exsGuardados(m), mud = false;
+    if(ex) ex.forEach(function(e){ if(e.g === velho){ e.g = novo; if(e.nome === velho) e.nome = novo; mud = true; } });
+    var ps = Array.isArray(m.partes) ? m.partes : [], j = ps.indexOf(velho);
+    if(j >= 0){ ps = ps.slice(); ps[j] = novo; m.partes = ps.filter(function(x, k){ return ps.indexOf(x) === k; }); mud = true; }
+    if(mud){ if(ex) m.partes = partesDe(m); gravarMaq(id); }
   });
+  Object.keys(dias).forEach(function(k){ var x = dias[k].x, mud = false; if(x) Object.keys(x).forEach(function(key){ if(x[key] === 'g:' + velho){ x[key] = 'g:' + novo; mud = true; } }); if(mud) gravarDia(k); });
+  if(planos.some(function(p){ return p.itens.some(function(it){ return it.x === 'g:' + velho || it.g === velho; }); })){ planos.forEach(function(p){ p.itens.forEach(function(it){ if(it.x === 'g:' + velho) it.x = 'g:' + novo; if(it.g === velho) it.g = novo; }); }); gravarCfg(); }
   Object.keys(dias).forEach(function(k){
     var g = dias[k].g, mud = false;
     if(g) Object.keys(g).forEach(function(id){ if(g[id] === velho){ g[id] = novo; mud = true; } });
@@ -1094,7 +1219,12 @@ function renomearGrupo(velho, novo){
 }
 function apagarGrupo(p){
   grupos = listaGrupos().filter(function(x){ return x !== p; }); gravarCfg();
-  usosGrupo(p).forEach(function(id){ maquinas[id].partes = partesDe(maquinas[id]).filter(function(x){ return x !== p; }); gravarMaq(id); });
+  usosGrupo(p).forEach(function(id){
+    var m = maquinas[id], ex = exsGuardados(m);
+    if(!ex){ m.ex = exsDe(m); ex = m.ex; } // fixa os exercícios para não se perderem os registos
+    ex.forEach(function(e){ if(e.g === p) e.g = ''; });
+    m.partes = partesDe(m); gravarMaq(id);
+  });
   Object.keys(dias).forEach(function(k){
     var g = dias[k].g, mud = false;
     if(g) Object.keys(g).forEach(function(id){ if(g[id] === p){ delete g[id]; mud = true; } });
@@ -1111,6 +1241,11 @@ $('grupoFundo').addEventListener('click', function(e){
     var v = $('grupoNome').value.trim().replace(/\s+/g, ' ');
     if(!v){ $('grupoErro').textContent = 'Escreve um nome.'; return; }
     v = v.charAt(0).toUpperCase() + v.slice(1);
+    if(!grupoEdit){ // grupo novo para um exercício
+      var gv = juntarGrupo(v), ix = grupoParaEx;
+      if(ix != null && exEdit[ix]){ var antes = exEdit[ix].g; exEdit[ix].g = gv; if(!exEdit[ix].nome || exEdit[ix].nome === antes) exEdit[ix].nome = gv; }
+      fecharMenuGrupo(); desenharEx(); avisar('Grupo muscular junto.'); return;
+    }
     if(v !== grupoEdit && todasPartes().some(function(x){ return x !== grupoEdit && x.toLowerCase() === v.toLowerCase(); })){ $('grupoErro').textContent = 'Já existe um grupo com esse nome.'; return; }
     if(v !== grupoEdit) renomearGrupo(grupoEdit, v);
     fecharMenuGrupo(); avisar('Grupo muscular gravado.');
@@ -1182,11 +1317,11 @@ $('ficheiroCopia').addEventListener('change', function(){
     if(Array.isArray(c.planos)){ var mpl = false; limparPlanos(c.planos).forEach(function(p){ if(!planos.some(function(x){ return x.id === p.id; })){ planos.push(p); mpl = true; } }); if(mpl) gravarCfg(); }
     if(Array.isArray(c.precos)){ var mp = false; c.precos.forEach(function(p){ if(p && /^\d{4}-\d{2}-\d{2}$/.test(p.desde) && isFinite(p.valor) && !precos.some(function(x){ return x.desde === p.desde; })){ precos.push({desde:p.desde, valor:Number(p.valor)}); mp = true; } }); if(mp){ precos.sort(function(a, b){ return a.desde < b.desde ? -1 : 1; }); gravarCfg(); } }
     if(Array.isArray(c.grupos)){ var lg = listaGrupos().slice(), mudouG = false; c.grupos.forEach(function(p){ if(typeof p === 'string' && p.trim() && lg.indexOf(p) < 0){ lg.push(p); mudouG = true; } }); if(mudouG){ grupos = lg; gravarCfg(); } }
-    Object.keys(c.maquinas).forEach(function(id){ var m = c.maquinas[id]; if(m && typeof m.nome === 'string' && !maquinas[id]){ maquinas[id] = {nome:m.nome, foto:typeof m.foto === 'string' ? m.foto : '', partes:Array.isArray(m.partes) ? m.partes.filter(function(p){ return typeof p === 'string'; }) : [], criada:m.criada || ''}; gravarMaq(id); nm++; } });
+    Object.keys(c.maquinas).forEach(function(id){ var m = c.maquinas[id]; if(m && typeof m.nome === 'string' && !maquinas[id]){ maquinas[id] = {nome:m.nome, foto:typeof m.foto === 'string' ? m.foto : '', partes:Array.isArray(m.partes) ? m.partes.filter(function(p){ return typeof p === 'string'; }) : [], ex:limparEx(m.ex), criada:m.criada || ''}; gravarMaq(id); nm++; } });
     Object.keys(c.dias).forEach(function(k){
       var d = c.dias[k]; if(!/^\d{4}-\d{2}-\d{2}(_\d+)?$/.test(k) || !d || !Array.isArray(d.ordem)) return;
       var alvo = garantirDia(k), mudou = false;
-      d.ordem.forEach(function(id){ if(alvo.ordem.indexOf(id) < 0 && Array.isArray(d.s[id])){ alvo.ordem.push(id); alvo.s[id] = d.s[id].map(function(x){ var n = function(v){ return v === null || v === undefined || v === '' ? null : (Number(v) || 0); }; return {r:n(x.r), p:n(x.p)}; }); if(d.n && typeof d.n[id] === 'string'){ if(!alvo.n) alvo.n = {}; alvo.n[id] = d.n[id]; } if(d.g && typeof d.g[id] === 'string'){ if(!alvo.g) alvo.g = {}; alvo.g[id] = d.g[id]; } if(d.m && typeof d.m[id] === 'string'){ if(!alvo.m) alvo.m = {}; alvo.m[id] = d.m[id]; } mudou = true; } });
+      d.ordem.forEach(function(id){ if(alvo.ordem.indexOf(id) < 0 && Array.isArray(d.s[id])){ alvo.ordem.push(id); alvo.s[id] = d.s[id].map(function(x){ var n = function(v){ return v === null || v === undefined || v === '' ? null : (Number(v) || 0); }; return {r:n(x.r), p:n(x.p)}; }); if(d.n && typeof d.n[id] === 'string'){ if(!alvo.n) alvo.n = {}; alvo.n[id] = d.n[id]; } if(d.g && typeof d.g[id] === 'string'){ if(!alvo.g) alvo.g = {}; alvo.g[id] = d.g[id]; } if(d.x && typeof d.x[id] === 'string'){ if(!alvo.x) alvo.x = {}; alvo.x[id] = d.x[id]; } if(d.m && typeof d.m[id] === 'string'){ if(!alvo.m) alvo.m = {}; alvo.m[id] = d.m[id]; } mudou = true; } });
       if(mudou){ gravarDia(k); nd++; } else if(!alvo.ordem.length) delete dias[k];
     });
     desenhar();
@@ -1211,7 +1346,7 @@ $('btnNovoTreino').addEventListener('click', function(){
     '<p class="nota" id="notaTreino"></p>' +
     (planos.length ? '<div class="campo"><label>Plano de treino</label><div class="chips" id="escolhaPlano"><button type="button" data-plano="" aria-pressed="' + (!sugestao) + '">Sem plano</button>' +
       planos.map(function(p){ return '<button type="button" data-plano="' + esc(p.id) + '" aria-pressed="' + (sugestao === p.id) + '">' + esc(p.nome) + (sugestao === p.id ? '<span class="sugerido">· sugerido</span>' : '') + '</button>'; }).join('') + '</div></div>' : '') +
-    '<div class="linha-botoes" style="margin-top:14px"><button type="button" class="principal" id="btnCriarTreino">Criar treino</button><button type="button" class="perigo" data-fechar>Cancelar</button></div>');
+    '<div class="linha-botoes" style="margin-top:14px"><button type="button" class="principal" id="btnCriarTreino">Iniciar</button><button type="button" class="perigo" data-fechar>Cancelar</button></div>');
   var atual = function(){
     var v = $('dataTreino').value, n = v ? treinosDe(v).length : 0;
     $('notaTreino').textContent = n ? 'Já há ' + n + (n === 1 ? ' treino' : ' treinos') + ' nesta data. Este vai ser o Treino ' + (proximoNum(v)) + '.' : '';
@@ -1233,7 +1368,8 @@ $('btnNovoTreino').addEventListener('click', function(){
         if(!maquinas[it.m]) return;
         var key = 'e' + Date.now().toString(36) + i + Math.random().toString(36).slice(2, 5);
         dn.ordem.push(key); dn.m[key] = it.m; dn.s[key] = [{r:null, p:null}];
-        var ps = partesDe(maquinas[it.m]); if(it.g && ps.indexOf(it.g) >= 0) dn.g[key] = it.g;
+        var ep = exPlano(it); dn.x = dn.x || {}; dn.x[key] = ep.id; if(ep.g) dn.g[key] = ep.g;
+        herdarNota(dn, key);
       });
       if(dn.ordem.length){ if(dataDe(diaAtual) === hoje()) dn.ini = new Date().toISOString(); gravarDia(diaAtual); }
     }
@@ -1327,7 +1463,7 @@ $('treinoTopo').addEventListener('keydown', function(e){ if(e.key === 'Enter' ||
 function aplicarLetra(on){
   document.documentElement.classList.toggle('grande', on);
   $('btnLetra').setAttribute('aria-pressed', String(on));
-  $('txtLetra').textContent = on ? 'Tamanho normal' : 'Aumentar 15%';
+  $('txtLetra').textContent = on ? 'Tamanho normal' : 'Aumentar 30%';
 }
 try{ aplicarLetra(localStorage.getItem(CHAVE + '-letra') === '1'); }catch(e){ aplicarLetra(false); }
 $('btnLetra').addEventListener('click', function(){
@@ -1338,15 +1474,16 @@ $('btnLetra').addEventListener('click', function(){
 
 /* ---------- menu (roda dentada) ---------- */
 /* ---------- planos de treino ---------- */
+function exPlano(it){ var exs = exsDe(maquinas[it.m]), f = null; if(it.x) f = exs.filter(function(e){ return e.id === it.x; })[0]; if(!f && it.g) f = exs.filter(function(e){ return e.g === it.g; })[0]; return f || exs[0]; }
 function limparPlanos(lista){
   return (Array.isArray(lista) ? lista : []).filter(function(p){ return p && typeof p.id === 'string' && typeof p.nome === 'string'; }).map(function(p){
-    return {id:p.id, nome:p.nome, itens:(Array.isArray(p.itens) ? p.itens : []).filter(function(it){ return it && typeof it.m === 'string'; }).map(function(it){ return {m:it.m, g:typeof it.g === 'string' ? it.g : ''}; })};
+    return {id:p.id, nome:p.nome, itens:(Array.isArray(p.itens) ? p.itens : []).filter(function(it){ return it && typeof it.m === 'string'; }).map(function(it){ return {m:it.m, x:typeof it.x === 'string' ? it.x : '', g:typeof it.g === 'string' ? it.g : ''}; })};
   });
 }
 function desenharPlanos(){
   $('planosLista').innerHTML = planos.length ? planos.map(function(p){
     var n = p.itens.filter(function(it){ return maquinas[it.m]; }).length;
-    return '<li><button type="button" data-editar-plano="' + esc(p.id) + '"><span class="d" style="text-transform:none">' + esc(p.nome) + '</span><span class="r">' + n + (n === 1 ? ' máquina' : ' máquinas') + ' ›</span></button></li>';
+    return '<li><button type="button" data-editar-plano="' + esc(p.id) + '"><span class="d" style="text-transform:none">' + esc(p.nome) + '</span><span class="r">' + n + (n === 1 ? ' exercício' : ' exercícios') + ' ›</span></button></li>';
   }).join('') : '<li class="vazio">Ainda não tens planos.</li>';
 }
 var planoEdit = null;
@@ -1359,20 +1496,20 @@ function desenharEditorPlano(){
   var pe = planoEdit, ids = Object.keys(maquinas).sort(function(a, b){ return maquinas[a].nome.localeCompare(maquinas[b].nome, 'pt'); });
   abrirPainel('<div class="painel-topo"><h2 style="margin:0">' + (pe.novo ? 'Novo plano' : 'Editar plano') + '</h2></div>' +
     '<div class="campo"><label for="planoNome">Nome do plano</label><input type="text" id="planoNome" maxlength="40" autocomplete="off" placeholder="Por exemplo: Treino A" value="' + esc(pe.nome) + '"></div>' +
-    '<p class="sub" style="margin:10px 0 0">Máquinas, pela ordem em que as fazes</p>' +
+    '<p class="sub" style="margin:10px 0 0">Exercícios, pela ordem em que os fazes</p>' +
     (pe.itens.length ? '<ul class="plano-itens">' + pe.itens.map(function(it, i){
       var m = maquinas[it.m]; if(!m) return '';
-      var ps = partesDe(m);
-      return '<li><strong style="font-weight:600">' + (i + 1) + '. ' + esc(m.nome) + '</strong><span class="acoes"><button type="button" data-sobe="' + i + '" aria-label="Subir"' + (i === 0 ? ' disabled' : '') + '>↑</button><button type="button" data-desce="' + i + '" aria-label="Descer"' + (i === pe.itens.length - 1 ? ' disabled' : '') + '>↓</button><button type="button" class="perigo" data-tira="' + i + '" aria-label="Tirar do plano">✕</button></span>' +
-        (ps.length > 1 ? '<select data-grupo-item="' + i + '" aria-label="Grupo muscular">' + ps.map(function(g){ return '<option value="' + esc(g) + '"' + ((it.g || ps[0]) === g ? ' selected' : '') + '>' + esc(g) + '</option>'; }).join('') + '</select>' : '') + '</li>';
+      var ep = exPlano(it), exs = exsDe(m);
+      return '<li><strong style="font-weight:600">' + (i + 1) + '. ' + esc(ep.nome) + subMaq(m, ep) + '</strong><span class="acoes"><button type="button" data-sobe="' + i + '" aria-label="Subir"' + (i === 0 ? ' disabled' : '') + '>↑</button><button type="button" data-desce="' + i + '" aria-label="Descer"' + (i === pe.itens.length - 1 ? ' disabled' : '') + '>↓</button><button type="button" class="perigo" data-tira="' + i + '" aria-label="Tirar do plano">✕</button></span>' +
+        (exs.length > 1 ? '<select data-grupo-item="' + i + '" aria-label="Exercício">' + exs.map(function(e){ return '<option value="' + esc(e.id) + '"' + (ep.id === e.id ? ' selected' : '') + '>' + esc(e.nome + (e.g && e.g !== e.nome ? ' (' + e.g + ')' : '')) + '</option>'; }).join('') + '</select>' : '') + '</li>';
     }).join('') + '</ul>' : '<p class="nota">Ainda sem máquinas.</p>') +
-    (ids.length ? '<div class="plano-junta"><select id="planoMaq" aria-label="Máquina a juntar">' + ids.map(function(id){ return '<option value="' + esc(id) + '">' + esc(maquinas[id].nome) + '</option>'; }).join('') + '</select><button type="button" id="btnJuntaPlano">Juntar</button></div>'
-                : '<p class="nota">Cria primeiro as máquinas na secção Máquinas.</p>') +
+    (ids.length ? '<div class="plano-junta"><select id="planoMaq" aria-label="Exercício a juntar">' + ids.map(function(id){ var m = maquinas[id]; return exsDe(m).map(function(e){ return '<option value="' + esc(id + '|' + e.id) + '">' + esc((e.nome === m.nome ? m.nome : m.nome + ' — ' + e.nome) + (e.g && e.g !== e.nome ? ' (' + e.g + ')' : '')) + '</option>'; }).join(''); }).join('') + '</select><button type="button" id="btnJuntaPlano">Juntar</button></div>'
+                : '<p class="nota">Cria primeiro as máquinas nos Ajustes → Máquinas.</p>') +
     '<p class="nota erro" id="planoErro"></p>' +
     '<div class="linha-botoes" style="margin-top:14px"><button type="button" class="principal" id="btnGravarPlano">Gravar plano</button>' + (pe.novo ? '' : '<button type="button" class="perigo" id="btnApagarPlano">Apagar plano</button>') + '<button type="button" data-fechar>Cancelar</button></div>');
   $('planoNome').addEventListener('input', function(){ planoEdit.nome = this.value; });
   var p = $('painel');
-  Array.prototype.forEach.call(p.querySelectorAll('[data-grupo-item]'), function(sel){ sel.addEventListener('change', function(){ planoEdit.itens[+this.dataset.grupoItem].g = this.value; }); });
+  Array.prototype.forEach.call(p.querySelectorAll('[data-grupo-item]'), function(sel){ sel.addEventListener('change', function(){ var it = planoEdit.itens[+this.dataset.grupoItem]; it.x = this.value; it.g = exPlano(it).g; desenharEditorPlano(); }); });
   Array.prototype.forEach.call(p.querySelectorAll('[data-sobe],[data-desce],[data-tira]'), function(b){ b.addEventListener('click', function(){
     var it = planoEdit.itens, i;
     if(this.dataset.sobe != null){ i = +this.dataset.sobe; it.splice(i - 1, 0, it.splice(i, 1)[0]); }
@@ -1380,12 +1517,12 @@ function desenharEditorPlano(){
     else it.splice(+this.dataset.tira, 1);
     desenharEditorPlano();
   }); });
-  if($('btnJuntaPlano')) $('btnJuntaPlano').addEventListener('click', function(){ var id = $('planoMaq').value; planoEdit.itens.push({m:id, g:partesDe(maquinas[id])[0] || ''}); desenharEditorPlano(); });
+  if($('btnJuntaPlano')) $('btnJuntaPlano').addEventListener('click', function(){ var v = $('planoMaq').value.split('|'), it = {m:v[0], x:v[1] || '', g:''}; it.g = exPlano(it).g; planoEdit.itens.push(it); desenharEditorPlano(); });
   $('btnGravarPlano').addEventListener('click', function(){
     var nome = planoEdit.nome.trim();
     if(!nome){ $('planoErro').textContent = 'Dá um nome ao plano.'; $('planoNome').focus(); return; }
-    if(!planoEdit.itens.length){ $('planoErro').textContent = 'Junta pelo menos uma máquina.'; return; }
-    var guardar = {id:planoEdit.id, nome:nome, itens:planoEdit.itens.map(function(it){ return {m:it.m, g:it.g || ''}; })};
+    if(!planoEdit.itens.length){ $('planoErro').textContent = 'Junta pelo menos um exercício.'; return; }
+    var guardar = {id:planoEdit.id, nome:nome, itens:planoEdit.itens.map(function(it){ return {m:it.m, x:it.x || '', g:it.g || ''}; })};
     var i = planos.findIndex(function(x){ return x.id === guardar.id; });
     if(i >= 0) planos[i] = guardar; else planos.push(guardar);
     gravarCfg(); fecharPainel(); desenharPlanos(); avisar('Plano gravado.');
@@ -1399,7 +1536,7 @@ function desenharEditorPlano(){
 $('btnNovoPlano').addEventListener('click', function(){ abrirPlano(''); });
 $('planosLista').addEventListener('click', function(e){ var b = e.target.closest('[data-editar-plano]'); if(b) abrirPlano(b.dataset.editarPlano); });
 
-function abrirMenu(){ desenharHist(); desenharMens(); desenharPlanos(); $('menuFundo').classList.remove('escondido'); document.body.style.overflow = 'hidden'; $('menuPainel').scrollTop = 0; }
+function abrirMenu(){ desenharHist(); desenharMens(); desenharPlanos(); desenharGruposAjustes(); $('menuFundo').classList.remove('escondido'); document.body.style.overflow = 'hidden'; $('menuPainel').scrollTop = 0; }
 function fecharMenu(){ $('menuFundo').classList.add('escondido'); if($('painelFundo').classList.contains('escondido')) document.body.style.overflow = ''; }
 $('btnMenu').addEventListener('click', abrirMenu);
 $('btnFecharMenu').addEventListener('click', fecharMenu);
@@ -1527,8 +1664,8 @@ desenhar();
     snap.docs.forEach(function(doc){
       var c = doc.data() || {};
       if(doc.id === 'cfg'){ npl = limparPlanos(c.planos); ng = Array.isArray(c.grupos) ? c.grupos.map(String) : null; np = Array.isArray(c.precos) ? c.precos.filter(function(p){ return p && /^\d{4}-\d{2}-\d{2}$/.test(p.desde) && isFinite(p.valor); }).map(function(p){ return {desde:p.desde, valor:Number(p.valor)}; }) : []; return; }
-      if(doc.id.indexOf('maq-') === 0) nm[doc.id.slice(4)] = {nome:String(c.nome || ''), foto:String(c.foto || ''), partes:Array.isArray(c.partes) ? c.partes.map(String) : [], criada:c.criada || ''};
-      else if(doc.id.indexOf('dia-') === 0 && Array.isArray(c.ordem)) nd[doc.id.slice(4)] = JSON.parse(JSON.stringify({ordem:c.ordem, m:c.m || {}, s:c.s || {}, n:c.n || {}, f:c.f || {}, plano:c.plano || '', g:c.g || {}, ini:c.ini || '', fim:c.fim || ''}));
+      if(doc.id.indexOf('maq-') === 0) nm[doc.id.slice(4)] = {nome:String(c.nome || ''), foto:String(c.foto || ''), partes:Array.isArray(c.partes) ? c.partes.map(String) : [], ex:limparEx(c.ex), criada:c.criada || ''};
+      else if(doc.id.indexOf('dia-') === 0 && Array.isArray(c.ordem)) nd[doc.id.slice(4)] = JSON.parse(JSON.stringify({ordem:c.ordem, m:c.m || {}, s:c.s || {}, n:c.n || {}, f:c.f || {}, x:c.x || {}, plano:c.plano || '', g:c.g || {}, ini:c.ini || '', fim:c.fim || ''}));
     });
     var igual = JSON.stringify(nm) === JSON.stringify(maquinas) && JSON.stringify(nd) === JSON.stringify(dias) && JSON.stringify(ng) === JSON.stringify(grupos) && JSON.stringify(np) === JSON.stringify(precos) && JSON.stringify(npl) === JSON.stringify(planos);
     clearTimeout(relogio);
