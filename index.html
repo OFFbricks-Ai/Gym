@@ -358,7 +358,7 @@ html.grande .serie .icone{width:38px;min-height:38px}
 
 <script>
 {
-var VERSAO = '4.0';
+var VERSAO = '4.1';
 var CHAVE = 'registo-ginasio';
 var $ = function(id){ return document.getElementById(id); };
 var maquinas = {};   // id -> {nome, foto, criada}
@@ -734,10 +734,18 @@ $('treino').addEventListener('click', function(e){
     Array.prototype.forEach.call(b.parentNode.children, function(c){ c.setAttribute('aria-pressed', c === b); });
     gravarDia(diaAtual); desenharPartes();
   } else if(b.dataset.proximo){
+    var pos = d.ordem.indexOf(b.dataset.proximo);
     var fechou = fecharMaquina(b.dataset.proximo);
     pararDescanso(); gravarDia(diaAtual); desenhar();
-    if(!fechou) avisar('Sem séries preenchidas, a máquina saiu do treino.');
-    $('btnAdicionar').click();
+    if(!fechou) avisar('Sem séries preenchidas, o exercício saiu do treino.');
+    // se ainda houver exercícios por fazer (por exemplo, do plano), passa ao seguinte da lista
+    var abertos = d.ordem.filter(function(x){ return !(d.f || {})[x]; });
+    var depois = d.ordem.slice(fechou ? pos + 1 : pos).filter(function(x){ return !(d.f || {})[x]; });
+    var prox = depois[0] || abertos[0];
+    if(prox){
+      var lp = d.s[prox] || [], iv = lp.findIndex(function(x){ return !cheia(x); });
+      focarSerie(prox, iv < 0 ? Math.max(0, lp.length - 1) : iv, 'r');
+    } else $('btnAdicionar').click();
   } else if(b.dataset.concluir){
     concluirTreino();
   } else if(b.dataset.editar){
