@@ -59,7 +59,7 @@ input[type=number]{font:600 1.25rem/1 var(--num);text-align:right}
 .treinos-dia button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--surface)}
 input[type=date]{font:500 16px/1.2 var(--corpo);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;width:100%;min-height:44px}
 .dia .data{flex:1;text-align:center}
-.dia .data strong{display:block;font:600 1.5rem/1.1 var(--num);text-transform:capitalize}
+.dia .data strong{display:block;font:600 1.5rem/1.1 var(--num)}
 .dia .data span{color:var(--muted);font-size:.88rem}
 /* treino */
 .treino-topo{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;-webkit-tap-highlight-color:transparent;min-height:44px}
@@ -142,7 +142,7 @@ textarea{font:400 16px/1.4 var(--corpo);color:var(--ink);background:var(--surfac
 .parte-maqs button{padding:4px 12px 4px 4px;gap:8px;min-height:44px}
 .parte-maqs .mini{width:34px;height:34px;border-radius:50%;font-size:1rem}
 .hist-maq li em{display:block;font-style:normal;color:var(--ink);font-size:.85rem;margin-top:2px;white-space:pre-wrap;text-align:left}
-input[type=number]::placeholder{color:var(--muted);opacity:.45}
+input[type=number]::placeholder,.notas textarea::placeholder{color:var(--muted);opacity:.45}
 .graf-opcoes{display:grid;gap:8px;margin:6px 0 4px}
 .graf-opcoes .chips button{min-height:36px;padding:7px 11px;font-size:.85rem}
 .graf-resumo{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.88rem;color:var(--muted);margin:2px 0 8px}
@@ -153,7 +153,7 @@ input[type=number]::placeholder{color:var(--muted);opacity:.45}
 .parte-topo .ult{text-align:left;display:block;color:var(--muted);font-size:.8rem;font-family:var(--corpo);font-weight:400}
 .fecho{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
 .fecho button{width:100%}
-.fecho .apagar-ex{grid-column:1 / -1}
+.fecho .apagar-ex{grid-column:auto}
 .cartao-fim:empty{display:none}
 button.concluir{border-color:var(--hot);color:var(--hot);font-weight:600}
 .cartao.fechado{padding:10px 12px;background:var(--surface)}
@@ -178,6 +178,19 @@ button.concluir{border-color:var(--hot);color:var(--hot);font-weight:600}
 .etiquetas span.sel{background:var(--accent);color:var(--surface) !important}
 .chips.grupos button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #grupoFundo{z-index:25}
+.dia .data{border:0;border-radius:12px;background:transparent;display:grid;justify-items:center;gap:0;padding:4px 8px;min-height:44px;flex:1}
+.dia .data .cal-ico{color:var(--accent);margin-top:2px}
+.cal-topo{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 0 10px}
+.cal-topo strong{font:600 1.25rem/1.2 var(--num)}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal .sem{font-size:.75rem;color:var(--muted);padding:4px 0}
+.cal button{min-height:40px;padding:0;border-radius:50%;border:2px solid transparent;font:500 1rem/1 var(--num);aspect-ratio:1;width:100%;max-width:46px;justify-self:center}
+.cal button.tem{background:#2E9E5B;color:#fff;font-weight:600}
+.cal button.hoje{border-color:var(--accent)}
+.cal button.sel{box-shadow:0 0 0 3px var(--ink)}
+.cal button:disabled{opacity:.3}
+.cal-legenda{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:.85rem;color:var(--muted)}
+.cal-legenda i{width:14px;height:14px;border-radius:50%;background:#2E9E5B;display:inline-block}
 .passo{margin:4px 0 8px;font-weight:600;color:var(--ink)}
 .sub-maq{display:block;color:var(--muted);font-size:.82rem;line-height:1.3}
 .ex-linha{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
@@ -254,9 +267,9 @@ html.grande .serie .icone{width:38px;min-height:38px}
   <button type="button" id="btnNovoTreino" class="novo-treino">+ Novo treino</button>
 
   <div class="dia">
-    <button type="button" class="icone" id="diaAnt" aria-label="Dia anterior">‹</button>
-    <div class="data"><strong id="diaNome"></strong><span id="diaSub"></span></div>
-    <button type="button" class="icone" id="diaSeg" aria-label="Dia seguinte">›</button>
+    <button type="button" class="icone" id="diaAnt" aria-label="Treino anterior">‹</button>
+    <button type="button" class="data" id="btnCalendario" aria-label="Abrir o calendário"><strong id="diaNome"></strong><span id="diaSub"></span><svg class="cal-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></g></svg></button>
+    <button type="button" class="icone" id="diaSeg" aria-label="Treino seguinte">›</button>
   </div>
 
   <div class="chips treinos-dia escondido" id="treinosDia"></div>
@@ -359,7 +372,7 @@ html.grande .serie .icone{width:38px;min-height:38px}
 
 <script>
 {
-var VERSAO = '4.2';
+var VERSAO = '4.6';
 var CHAVE = 'registo-ginasio';
 var $ = function(id){ return document.getElementById(id); };
 var maquinas = {};   // id -> {nome, foto, criada}
@@ -546,9 +559,10 @@ function atualizarResumo(){
 
 function desenharDia(){
   var k = diaAtual, h = hoje(), dt = dataDe(k);
-  $('diaNome').textContent = dt === h ? 'Hoje' : (dt === somarDias(h, -1) ? 'Ontem' : nomeDia(dt));
+  $('diaNome').textContent = dt === h ? 'Hoje' : (dt === somarDias(h, -1) ? 'Ontem' : nomeDia(dt).replace(/^./, function(c){ return c.toUpperCase(); }));
   $('diaSub').textContent = dt === h || dt === somarDias(h, -1) ? nomeDia(dt) : deChave(dt).getFullYear();
   $('diaSeg').disabled = dt >= h;
+  $('diaAnt').disabled = !datasTreino().some(function(x){ return x < dt; });
   $('btnHoje').classList.toggle('escondido', dt === h);
   var dk = deChave(dt), tr = varios(k) ? 'Treino ' + numDe(k) : 'Treino';
   $('tituloTreino').textContent = dt === h ? tr + ' do dia de hoje' : tr + ' do dia ' + dk.getDate() + ' de ' + dk.toLocaleDateString('pt-PT', {month:'long'}) + (dk.getFullYear() !== new Date().getFullYear() ? ' de ' + dk.getFullYear() : '');
@@ -576,8 +590,8 @@ function desenharDia(){
       '<div class="series">' + (linhas || '<p class="nota" style="margin:0">Ainda sem séries.</p>') + '</div>' +
       '<div class="cartao-fim">' +
         '<span class="vol">' + volTxt(lista) + '</span></div>' +
-      '<div class="notas"><label for="nota-' + esc(id) + '">Notas</label><textarea id="nota-' + esc(id) + '" rows="2" maxlength="1000" data-nota="' + esc(id) + '" placeholder="Ajustes do banco, como correu, o que mudar para a próxima…">' + esc((d.n || {})[id] || '') + '</textarea></div>' +
-      '<div class="fecho"><button type="button" class="principal" data-proximo="' + esc(id) + '">Próximo exercício</button><button type="button" class="concluir" data-concluir="' + esc(id) + '">Treino concluído</button><button type="button" class="perigo apagar-ex" data-tirar="' + esc(id) + '">Apagar exercício</button></div>' +
+      '<div class="notas"><label for="nota-' + esc(id) + '">Notas</label><textarea id="nota-' + esc(id) + '" rows="2" maxlength="1000" data-nota="' + esc(id) + '" placeholder="' + esc(ultimaNota(mid, exo.id, k, id) || 'Ajustes do banco, como correu, o que mudar para a próxima…') + '">' + esc((d.n || {})[id] || '') + '</textarea></div>' +
+      '<div class="fecho"><button type="button" class="principal" data-proximo="' + esc(id) + '">Próximo exercício</button><button type="button" class="perigo apagar-ex" data-tirar="' + esc(id) + '">Apagar exercício</button></div>' +
     '</div>';
   }).join('');
   if(d.fim && html){
@@ -587,7 +601,7 @@ function desenharDia(){
   $('treino').innerHTML = html || '<div class="vazio">Ainda não há registos ' + (numDe(k) > 1 ? 'neste treino' : dt === h ? 'hoje' : 'neste dia') + '.<br>Toca em “Adicionar” para começar.</div>';
   atualizarResumo();
   var dd = dias[k];
-  $('btnConcluirTreino').classList.toggle('escondido', !(dd && dd.ordem.length && !dd.fim));
+  $('btnConcluirTreino').classList.toggle('escondido', !(dd && dd.ordem.length && !dd.fim)); // um só botão, por baixo dos exercícios
   atualizarLuz();
   var aCancelar = !!(novoTreino && novoTreino.key === k && !(dias[k] && dias[k].ordem.some(function(x){ return cheias(dias[k].s[x]).length; })));
   $('btnCancelarTreino').classList.toggle('escondido', !aCancelar);
@@ -620,7 +634,7 @@ function desenharPartes(){
   if(sem.length) html += '<div class="parte"><div class="parte-topo"><strong>Sem grupo muscular</strong><span>Toca para atribuir</span></div><div class="parte-maqs">' + sem.map(function(id){ return '<button type="button" data-abrir="' + esc(id) + '">' + fotoHtml(maquinas[id], 'mini') + '<span>' + esc(maquinas[id].nome) + '</span></button>'; }).join('') + '</div></div>';
   $('partes').innerHTML = html || '<div class="vazio">Quando criares máquinas, aparecem aqui agrupadas por grupo muscular.</div>';
 }
-$('partes').addEventListener('click', function(e){ var g = e.target.closest('[data-graf-parte]'); if(g){ abrirParte(g.dataset.grafParte); return; } var b = e.target.closest('[data-abrir]'); if(b) abrirMaquina(b.dataset.abrir); });
+$('partes').addEventListener('click', function(e){ var g = e.target.closest('[data-graf-parte]'); if(g){ abrirParte(g.dataset.grafParte); return; } var b = e.target.closest('[data-abrir]'); if(b) abrirMaquina(b.dataset.abrir, true); });
 
 function desenharHist(){
   var ks = diasOrdenados();
@@ -654,7 +668,18 @@ function notaAnterior(mid, xid, ate, salta){ // a nota da última vez neste exer
   }
   return '';
 }
-function herdarNota(d, key){ var n = notaAnterior(maqDe(d, key), exDoDia(d, key).id, diaAtual, key); if(n){ if(!d.n) d.n = {}; d.n[key] = n; } }
+function herdarNota(){} // a última nota já não é copiada: aparece a cinzento no campo das notas
+function ultimaNota(mid, xid, ate, salta){ // a última nota escrita neste exercício, em qualquer treino anterior
+  var ks = Object.keys(dias).filter(function(k){ return k <= ate; }).sort().reverse();
+  for(var i = 0; i < ks.length; i++){
+    var d = dias[ks[i]];
+    for(var j = d.ordem.length - 1; j >= 0; j--){
+      var x = d.ordem[j]; if(x === salta) continue;
+      if(maqDe(d, x) === mid && exDoDia(d, x).id === xid && d.n && d.n[x]) return d.n[x];
+    }
+  }
+  return '';
+}
 function adicionarAoTreino(id, xid){ // o mesmo exercício pode entrar várias vezes no treino
   var d = garantirDia(diaAtual), key = 'e' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
   var exs = exsDe(maquinas[id]), e = exs.filter(function(x){ return x.id === xid; })[0] || exs[0];
@@ -878,8 +903,39 @@ function mostrarDesfazer(fn){
   a.querySelector('button').onclick = function(){ fn(); a.classList.add('escondido'); };
   clearTimeout(avisar.t); avisar.t = setTimeout(function(){ a.classList.add('escondido'); }, 5000);
 }
-$('diaAnt').addEventListener('click', function(){ diaAtual = somarDias(diaAtual, -1); desenharDia(); });
-$('diaSeg').addEventListener('click', function(){ if(diaAtual < hoje()){ diaAtual = somarDias(diaAtual, 1); desenharDia(); } });
+/* as setas saltam só pelos dias com treino registado */
+function datasTreino(){ var o = {}; Object.keys(dias).forEach(function(k){ if(dias[k].ordem.length) o[dataDe(k)] = 1; }); return Object.keys(o).sort(); }
+function irParaData(dt){ var ts = treinosDe(dt); diaAtual = ts[0] || dt; desenharDia(); if(ts.length) abrirTreino(); }
+$('diaAnt').addEventListener('click', function(){ var dt = dataDe(diaAtual), ant = datasTreino().filter(function(x){ return x < dt; }).pop(); if(ant) irParaData(ant); });
+$('diaSeg').addEventListener('click', function(){
+  var dt = dataDe(diaAtual), h = hoje(); if(dt >= h) return;
+  var seg = datasTreino().filter(function(x){ return x > dt && x <= h; })[0];
+  irParaData(seg || h);
+});
+/* calendário pequenino: os dias a verde têm treino */
+var calMes = '';
+function abrirCalendario(){ calMes = dataDe(diaAtual).slice(0, 7); desenharCalendario(); }
+function desenharCalendario(){
+  var p = calMes.split('-'), ano = +p[0], mes = +p[1] - 1, prim = new Date(ano, mes, 1), nDias = new Date(ano, mes + 1, 0).getDate();
+  var feitos = {}; datasTreino().forEach(function(x){ feitos[x] = 1; });
+  var h = hoje(), sel = dataDe(diaAtual), vazio = (prim.getDay() + 6) % 7, cel = '';
+  for(var i = 0; i < vazio; i++) cel += '<span></span>';
+  for(var dd = 1; dd <= nDias; dd++){
+    var k = ano + '-' + d2(mes + 1) + '-' + d2(dd);
+    cel += '<button type="button" data-cal="' + k + '" class="' + (feitos[k] ? 'tem ' : '') + (k === h ? 'hoje ' : '') + (k === sel ? 'sel' : '') + '"' + (k > h ? ' disabled' : '') + ' aria-label="' + dd + (feitos[k] ? ', com treino' : '') + '">' + dd + '</button>';
+  }
+  var nMes = datasTreino().filter(function(x){ return x.slice(0, 7) === calMes; }).length;
+  abrirPainel('<div class="painel-topo"><h2 style="margin:0">Calendário</h2><button type="button" data-fechar>Fechar</button></div>' +
+    '<div class="cal-topo"><button type="button" class="icone" data-cal-mes="-1" aria-label="Mês anterior">‹</button><strong>' + esc(prim.toLocaleDateString('pt-PT', {month:'long', year:'numeric'}).replace(/^./, function(c){ return c.toUpperCase(); })) + '</strong><button type="button" class="icone" data-cal-mes="1" aria-label="Mês seguinte"' + (calMes >= h.slice(0, 7) ? ' disabled' : '') + '>›</button></div>' +
+    '<div class="cal">' + ['S','T','Q','Q','S','S','D'].map(function(x){ return '<span class="sem">' + x + '</span>'; }).join('') + cel + '</div>' +
+    '<div class="cal-legenda"><i></i>Dias com treino registado · ' + nMes + (nMes === 1 ? ' neste mês' : ' neste mês') + '</div>');
+}
+$('btnCalendario').addEventListener('click', abrirCalendario);
+$('painel').addEventListener('click', function(e){
+  var b = e.target.closest('[data-cal],[data-cal-mes]'); if(!b) return;
+  if(b.dataset.calMes){ var p = calMes.split('-'), t = new Date(+p[0], +p[1] - 1 + (+b.dataset.calMes), 1); calMes = t.getFullYear() + '-' + d2(t.getMonth() + 1); desenharCalendario(); }
+  else { fecharPainel(); irParaData(b.dataset.cal); }
+});
 $('btnHoje').addEventListener('click', function(){ diaAtual = hoje(); desenharDia(); });
 $('hist').addEventListener('click', function(e){ var b = e.target.closest('[data-ir]'); if(b){ diaAtual = b.dataset.ir; desenharDia(); abrirTreino(); fecharMenu(); $('secTreino').scrollIntoView({behavior:'smooth'}); } });
 $('btnMais').addEventListener('click', function(){ histLimite += 20; desenharHist(); });
@@ -963,7 +1019,7 @@ function abrirNova(juntar){
   setTimeout(function(){ var i = $('novoNome'); if(i) i.focus(); }, 50);
 }
 
-function abrirMaquina(id, soVer){ // soVer: aberta a partir do treino, só para consultar; editar é na secção Máquinas
+function abrirMaquina(id, soVer){ // soVer: aberta fora dos Ajustes, só para consultar; nome, foto e exercícios só se mudam nos Ajustes → Máquinas
   var m = maquinas[id]; if(!m) return;
   var h = historicoMaq(id);
   exEdit = JSON.parse(JSON.stringify(exsDe(m)));
@@ -1089,7 +1145,7 @@ $('painel').addEventListener('click', function(e){
   else if(b.dataset.exTira != null){ if(exEdit.length > 1){ exEdit.splice(+b.dataset.exTira, 1); desenharEx(); } }
   else if(b.dataset.met){ graf.met = b.dataset.met; desenharGraf(); }
   else if(b.dataset.per){ graf.per = b.dataset.per; desenharGraf(); }
-  else if(b.dataset.abrirMaq) abrirMaquina(b.dataset.abrirMaq);
+  else if(b.dataset.abrirMaq) abrirMaquina(b.dataset.abrirMaq, true); // fora dos Ajustes só se consulta
   else if(b.dataset.parte != null){
     if(toqueLongo.disparou){ toqueLongo.disparou = false; return; }
     b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') === 'true' ? 'false' : 'true');
