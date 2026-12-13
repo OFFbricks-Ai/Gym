@@ -178,6 +178,7 @@ button.concluir{border-color:var(--hot);color:var(--hot);font-weight:600}
 .etiquetas span.sel{background:var(--accent);color:var(--surface) !important}
 .chips.grupos button{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
 #grupoFundo{z-index:25}
+.passo{margin:4px 0 8px;font-weight:600;color:var(--ink)}
 .sub-maq{display:block;color:var(--muted);font-size:.82rem;line-height:1.3}
 .ex-linha{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:6px;padding:10px 0;border-top:1px solid var(--line)}
 .ex-linha:first-child{border-top:0}
@@ -358,7 +359,7 @@ html.grande .serie .icone{width:38px;min-height:38px}
 
 <script>
 {
-var VERSAO = '4.1';
+var VERSAO = '4.2';
 var CHAVE = 'registo-ginasio';
 var $ = function(id){ return document.getElementById(id); };
 var maquinas = {};   // id -> {nome, foto, criada}
@@ -905,9 +906,9 @@ $('btnAdicionar').addEventListener('click', function(){
   filtroAtual = '';
   var usadas = todasPartes().filter(function(p){ return ids.some(function(id){ return partesDe(maquinas[id]).indexOf(p) >= 0; }); });
   var dA = dias[diaAtual];
-  abrirPainel(topoPainel('Escolhe o exercício ou o grupo muscular') +
-    (usadas.length ? '<div class="chips chips-filtro" id="filtroPartes"><button type="button" data-filtro="" aria-pressed="true">Todas</button>' + usadas.map(function(p){ return '<button type="button" data-filtro="' + esc(p) + '" aria-pressed="false">' + esc(p) + '</button>'; }).join('') + '</div>' : '') +
-    '<div class="grelha">' + ids.map(function(id){
+  abrirPainel(topoPainel('Novo exercício') +
+    (usadas.length ? '<p class="passo">1. Que grupo muscular vais trabalhar?</p><div class="chips chips-filtro" id="filtroPartes"><button type="button" data-filtro="" aria-pressed="true">Todas</button>' + usadas.map(function(p){ return '<button type="button" data-filtro="' + esc(p) + '" aria-pressed="false">' + esc(p) + '</button>'; }).join('') + '</div>' : '') +
+    '<p class="passo">' + (usadas.length ? '2. ' : '') + 'Escolhe a máquina e o exercício</p><div class="grelha">' + ids.map(function(id){
       var m = maquinas[id];
       return exsDe(m).map(function(e){
         var vezes = no.filter(function(x){ return maqDe(dA, x) === id && exDoDia(dA, x).id === e.id; }).length;
@@ -1383,6 +1384,9 @@ $('btnNovoTreino').addEventListener('click', function(){
     }
     fecharPainel(); desenhar(); abrirTreino();
     $('secTreino').scrollIntoView({behavior:'smooth', block:'start'});
+    var dI = dias[diaAtual];
+    if(dI && dI.ordem.length) focarSerie(dI.ordem[0], 0, 'r'); // com plano: começa logo pelas séries do primeiro exercício
+    else $('btnAdicionar').click();                            // sem plano: escolhe já o grupo muscular e a máquina
   });
 });
 $('btnConcluirTreino').addEventListener('click', concluirTreino);
